@@ -103,33 +103,67 @@ button.pri{box-shadow:0 4px 0 #2b5a9e}
 @keyframes ready{to{border-color:#d8ffd0}}
 #summary{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}#summary span{display:flex;align-items:center;gap:6px}
 #legend{display:grid;grid-template-columns:1fr 1fr;gap:6px}#legend span{display:flex;align-items:center;gap:6px}
+
+/* always landscape: clock left, board middle, panel right */
+html,body{height:100%;overflow:hidden}
+main{position:fixed;inset:0;max-width:none;margin:0;overflow:auto;container-type:size;background:var(--bg);padding:6px max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px))}
+#home{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;align-content:start;max-width:860px;margin:0 auto}
+#home>h2{margin:0}
+#home .hero{grid-column:1/-1;padding:8px 18px}#home .hero h1{font-size:24px}#home .hero svg{width:48px;height:48px}#home .hero br{display:none}
+#resume,#learn{grid-column:1/-1}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.col .times button{min-height:62px}
+#game{display:flex;flex-direction:row;justify-content:center;align-items:stretch;gap:10px;height:100%}
+#game[hidden]{display:none}
+#board{width:min(100cqh - 12px,100cqw - 300px);height:auto;align-self:center;flex:none}
+#side{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;max-width:340px;overflow-y:auto}
+#side>*{flex:none}
+#side .clock{display:none}
+#side button{min-height:36px;padding:4px 8px}
+#side #coach{flex:1 0 auto;min-height:70px;font-size:13px;padding:8px 10px}
+#side .av{width:32px;height:32px}
+#side nav{gap:6px}
+#press{order:0;flex:none;width:clamp(86px,15cqw,140px);height:100%;min-height:0;flex-direction:column;justify-content:space-between;padding:12px 4px}
+#press b{font-size:clamp(20px,3.6cqw,30px);width:100%;padding:8px 0;border-radius:6px;background:#000;color:var(--mute)}
+#press b.run{background:#f1f2f5;color:#1f2229}#press b.low{background:var(--bad);color:#fff}
+#press em{font-size:15px}
+#press small{font-size:11px;color:var(--mute)}
+/* phone held upright: turn the whole app sideways */
+@media (orientation:portrait){
+main{inset:auto;top:50%;left:50%;width:100vh;width:100dvh;height:100vw;height:100dvw;translate:-50% -50%;rotate:90deg;padding:6px max(10px,env(safe-area-inset-bottom,0px)) 6px max(10px,env(safe-area-inset-top,0px))}
+dialog{position:fixed;left:50%;top:50%;margin:0;translate:-50% -50%;rotate:90deg;width:min(440px,85vh);max-width:none;max-height:88vw}
+}
 </style>
 
 <main>
 <section class="screen" id="home">
   <div class="hero"><div><h1>chess.org</h1><p>Play the bot. Get better every move.</p></div><span id="logo"></span></div>
   <button id="resume" hidden></button>
-  <h2>Bot level (approx. Elo)</h2><div class="seg" id="levels"></div>
+  <div class="col"><h2>Bot level (approx. Elo)</h2><div class="seg" id="levels"></div>
   <h2>Play as</h2><div class="seg" id="sides"></div>
   <h2>Board</h2><div class="seg" id="boards"></div>
-  <h2>Chess clock</h2><div class="seg" id="clockModes"></div>
-  <h2>Practice</h2>
+  <h2>Chess clock</h2><div class="seg" id="clockModes"></div></div>
+  <div class="col"><h2>Practice</h2>
   <button class="big pri" id="practice"><span id="pracIcon"></span><span><b>Learn with coach</b><span>No clock. Hints, undo and move review.</span></span></button>
-  <h2>Timed game (minutes per side)</h2><div class="seg times" id="times"></div>
+  <h2>Timed game (minutes per side)</h2><div class="seg times" id="times"></div></div>
   <button id="learn">Basic lessons</button>
 </section>
 
 <section class="screen" id="game" hidden>
+  <button id="press" hidden><small>BOT</small><b id="pBot"></b><em id="pText"></em><b id="pMe"></b><small>YOU</small></button>
+  <div id="board" aria-label="Chess board"></div>
+  <div id="side">
   <div class="top"><button id="back">‹ Home</button><b id="mode"></b><button id="again">Restart</button></div>
   <div id="moves" aria-label="Move list"></div>
   <div class="odds"><div class="lbl"><span id="oddsMe"></span><span id="oddsBot"></span></div><div class="bar" role="img" aria-label="Win chance"><i id="fill"></i></div><div id="verdict" aria-live="polite"></div></div>
   <div class="player"><span class="av" id="botAv"></span><div class="who"><b id="botName"></b><div class="caps" id="capBot"></div></div><span class="clock" id="clkBot"></span></div>
-  <div id="board" aria-label="Chess board"></div>
+  
   <div class="player"><span class="av" id="meAv"></span><div class="who"><b id="status" aria-live="polite"></b><div class="caps" id="capMe"></div></div><span class="clock" id="clkMe"></span></div>
-  <button id="press" hidden><b id="pBot"></b><em id="pText"></em><b id="pMe"></b></button>
+  
   <button id="cancel" hidden></button>
   <div id="coach" aria-live="polite"></div>
   <nav id="tools"><button id="hint">Hint</button><button id="undo">Undo</button><button id="learn2">Lessons</button></nav>
+  </div>
 </section>
 </main>
 
@@ -141,7 +175,7 @@ button.pri{box-shadow:0 4px 0 #2b5a9e}
   <h3>Piece values</h3><p>Pawn 1 · Knight 3 · Bishop 3 · Rook 5 · Queen 9</p>
   <h3>Opening</h3><ul><li>Control the center</li><li>Develop knights and bishops first</li><li>Castle early</li><li>Don't rush the queen out</li></ul>
   <h3>Before every move</h3><ul><li>What did my opponent just threaten?</li><li>Is there a check or a free piece?</li><li>Is my destination square safe?</li></ul>
-  <h3>Move icons</h3><div id="legend"></div><p></p><h3>Chess clock</h3><p>In a manual game, make your move and then press the clock. Your time runs until you press. Premoved moves press it for you.</p><h3>Premoves</h3><p>While the bot is thinking, queue as many moves as you like. They play in order. If one becomes illegal, the rest are cancelled. Premove promotions make a queen.</p>
+  <h3>Move icons</h3><div id="legend"></div><p></p><h3>Chess clock</h3><p>In a manual game, make your move and then press the clock on the left. Your time runs until you press. Premoved moves press it for you.</p><h3>Premoves</h3><p>While the bot is thinking, queue as many moves as you like. They play in order. If one becomes illegal, the rest are cancelled. Premove promotions make a queen.</p>
   <button class="pri" data-close>Got it</button>
 </dialog>
 
@@ -283,7 +317,8 @@ const cp=v*P.turn*G.me;odds=Math.abs(cp)>MATE-100?(cp>0?100:0):Math.max(1,Math.m
 const fmt=ms=>{if(ms<10000)return(Math.max(0,ms)/1000).toFixed(1);const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const running=()=>G&&timed()&&!$('game').hidden&&!document.hidden&&G.moves.length>0&&!result();
 function clocks(){for(const[id,side]of[['clkMe',G.me],['clkBot',-G.me]]){const el=$(id);el.hidden=!timed();if(!timed())continue;const t=G.clock[side];el.textContent=fmt(t);el.className='clock'+(t<20000&&running()&&ticking()===side?' low':running()&&ticking()===side?' run':'')}
-if(timed()){$('pBot').textContent=fmt(G.clock[-G.me]);$('pMe').textContent=fmt(G.clock[G.me])}}
+if(timed()){$('pBot').textContent=fmt(G.clock[-G.me]);$('pMe').textContent=fmt(G.clock[G.me]);
+for(const[id,side]of[['pMe',G.me],['pBot',-G.me]])$(id).className=running()&&ticking()===side?(G.clock[side]<20000?'low':'run'):''}}
 setInterval(()=>{const now=Date.now(),dt=now-lastT;lastT=now;if(!running())return;const s=ticking();G.clock[s]=Math.max(0,G.clock[s]-dt);
 if(!G.clock[s]){const other=P.b.filter(p=>p*-s>0&&Math.abs(p)!==6).map(Math.abs);const bare=!other.length||(other.length===1&&(other[0]===2||other[0]===3));
 G.await=false;G.over=bare?'Draw: time out, not enough material':s===G.me?'Time out. You lose':'Bot ran out of time. You win!';gen++;busy=false;sel=null;targets=[];queue=[];if($('promo').open)$('promo').close();save();draw();rate();end();return}
@@ -314,7 +349,8 @@ for(let i=0;i<64;i++){const s=G.me===1?i:63-i,el=document.createElement('button'
 el.innerHTML='<span class="pc"></span><span class="n" hidden></span>'+(i%8===0?`<span class="c cr">${8-(s>>3)}</span>`:'')+(i>=56?`<span class="c cf">${'abcdefgh'[s&7]}</span>`:'');
 el.onclick=()=>tap(s);bd.append(el);cells[s]=el}}
 function slide(f,t){const a=cells[f].getBoundingClientRect(),b=cells[t].getBoundingClientRect(),pc=cells[t].querySelector('.pc');
-if(pc.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pc.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.3,.7,.3,1)'})}
+const sx=a.left-b.left,sy=a.top-b.top,turned=matchMedia('(orientation: portrait)').matches;
+if(pc.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pc.animate([{transform:`translate(${turned?sy:sx}px,${turned?-sx:sy}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.3,.7,.3,1)'})}
 function draw(){if(orient!==G.me||!cells.length)build();
 const last=G.moves[G.moves.length-1],chk=inCheck(P)?kingSq(P,P.turn):-1,b=queue.length?virtualBoard():P.b,fresh=G.moves.length===shown+1;
 for(let s=0;s<64;s++){const el=cells[s],pc=el.querySelector('.pc');
@@ -343,7 +379,7 @@ $('mode').textContent=timed()?G.min+' min game':'Coach mode';
 $('status').textContent=result()||(P.turn===G.me?(inCheck(P)?'You are in check!':'Your move'):'You can premove');
 $('cancel').hidden=!queue.length;$('cancel').textContent=`Cancel premoves (${queue.length})`;
 $('tools').hidden=timed();
-const pb=$('press');pb.hidden=!(timed()&&G.manual);pb.disabled=!G.await||!!result();pb.className=G.await&&!result()?'ready':'';$('pText').textContent=G.await?'PRESS CLOCK':P.turn===G.me?'Make your move':'Bot’s turn';
+const pb=$('press');pb.hidden=!timed();pb.disabled=!G.await||!!result();pb.className=G.await&&!result()?'ready':'';$('pText').textContent=G.await?'PRESS':!G.manual?'Auto':P.turn===G.me?'Your move':'Bot’s turn';
 $('hint').disabled=busy||pending||P.turn!==G.me||!!result();
 $('undo').disabled=!G.moves.some((_,i)=>hist[i].turn===G.me);clocks()}
 
@@ -426,12 +462,12 @@ draw();coach('Hint',`Try ${who} ${sqn(m.f)} → ${sqn(m.t)} (blue squares) becau
 function undo(){gen++;busy=false;pending=false;queue=[];let i=G.moves.length-1;while(i>=0&&hist[i].turn!==G.me)i--;if(i<0)return;
 G.moves.length=i;restore();sel=null;targets=[];hintM=null;shown=G.moves.length;for(const k in G.marks)if(+k>=i)delete G.marks[k];note={};save();draw();rate();coach('Move taken back','Think again: is your destination square safe?')}
 
-function enter(){gen++;note={};auto=false;sel=null;targets=[];queue=[];hintM=null;busy=false;pending=false;lastT=Date.now();$('home').hidden=true;$('game').hidden=false;restore();cells=[];odds=50;showOdds();draw();rate();scrollTo(0,0);
+function enter(){gen++;note={};auto=false;sel=null;targets=[];queue=[];hintM=null;busy=false;pending=false;lastT=Date.now();$('home').hidden=true;$('game').hidden=false;restore();cells=[];odds=50;showOdds();draw();rate();document.querySelector('main').scrollTop=0;
 if(result())return end();
 coach(timed()?'Timed game':'Coach is ready',timed()?'Clocks start after the first move. Premove while the bot thinks.':'Tap a piece to see its moves. Start by fighting for the center.');
 if(G.await)coach('Press your clock','Your time is running until you do.');else if(P.turn!==G.me)bot()}
 function start(min,elo=S.elo,me=S.side||(Math.random()<.5?1:-1)){G={moves:[],me,elo,min,marks:{},await:false,manual:S.manual,clock:{1:min*60000,'-1':min*60000},over:null};save();enter()}
-function home(){gen++;queue=[];save();$('game').hidden=true;$('home').hidden=false;menu();scrollTo(0,0)}
+function home(){gen++;queue=[];save();$('game').hidden=true;$('home').hidden=false;menu();document.querySelector('main').scrollTop=0}
 function seg(box,list,k){$(box).innerHTML='';for(const[v,label,sub]of list){const b=document.createElement('button');b.innerHTML=label+(sub?`<small>${sub}</small>`:'');b.setAttribute('aria-pressed',S[k]===v);b.onclick=()=>{S[k]=v;store('chess2set',S);theme();seg(box,list,k)};$(box).append(b)}}
 function theme(){document.documentElement.dataset.board=S.board}
 function menu(){theme();seg('boards',[['green','Tournament'],['wood','Wood']],'board');seg('clockModes',[[true,'Manual','You press it'],[false,'Auto','Presses itself']],'manual');seg('levels',[[400,'400','Beginner'],[600,'600','Novice'],[800,'800','Trainee'],[1000,'1000','Casual'],[1200,'1200','Medium'],[1500,'1500','Challenge']],'elo');
@@ -443,7 +479,7 @@ $('logo').innerHTML=svg(2);$('pracIcon').innerHTML=svg(6);
 $('practice').onclick=()=>start(0);$('resume').onclick=enter;$('back').onclick=home;
 $('again').onclick=()=>start(G.min,G.elo,G.me);
 $('rematch').onclick=()=>{$('over').close();start(G.min,G.elo,G.me)};$('toHome').onclick=()=>{$('over').close();home()};$('see').onclick=()=>$('over').close();
-$('hint').onclick=hint;$('undo').onclick=undo;$('learn').onclick=$('learn2').onclick=()=>$('lesson').showModal();
+$('hint').onclick=hint;$('undo').onclick=undo;$('learn').onclick=$('learn2').onclick=()=>{$('lesson').showModal();$('lesson').scrollTop=0};
 $('press').onclick=press;
 $('legend').innerHTML=Object.keys(MARK).map(k=>`<span>${badge(k)}${MARK[k][1]}</span>`).join('');
 $('cancel').onclick=()=>{queue=[];sel=null;targets=[];draw()};
