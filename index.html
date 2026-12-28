@@ -117,6 +117,9 @@ main{background:var(--bg)}
 @keyframes ready{to{box-shadow:0 0 0 3px #7ccf6b,0 0 16px #7ccf6b}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.gh{display:none}}
 .times b{font-size:18px;white-space:nowrap}.times button{padding:4px 2px}.times{grid-template-columns:repeat(4,1fr)}#pmin{grid-template-columns:repeat(4,1fr)}
+#key{order:6;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;background:var(--card2);border-radius:8px;padding:5px}
+#key span{display:flex;flex-direction:column;align-items:center;min-width:0;line-height:1.2}#key small{font-size:9px;color:var(--mute)}#key b{font-size:11px}
+.sq>.bdg{width:24px;height:24px;font-size:12px;border:2px solid #fff}
 </style>
 
 <style>[hidden]{display:none!important}body{margin:0}</style>
@@ -160,6 +163,7 @@ main{background:var(--bg)}
     <div class="odds" id="odds"><div class="lbl"><span id="oddsMe"></span><span id="oddsBot"></span></div><div class="bar" role="img" aria-label="Win chance"><i id="fill"></i></div><div id="verdict" aria-live="polite"></div></div>
     <div class="player pb"><span class="av" id="botAv"></span><div class="who"><b id="botName"></b><div class="caps" id="capBot"></div></div></div>
     <div class="player pm"><span class="av" id="meAv"></span><div class="who"><b id="status" aria-live="polite"></b><div class="caps" id="capMe"></div></div></div>
+    <div id="key" aria-label="Move symbols and your counts"></div>
     <button id="toReview" class="pri" hidden>Game review with Coach Viktor</button>
     <button id="cancel" hidden></button>
     <div class="talk" id="coach" aria-live="polite"></div>
@@ -407,10 +411,11 @@ const nums=queue.map((m,i)=>m.f===s||m.t===s?i+1:0).filter(Boolean);if(nums.leng
 const el=cells[s].querySelector('.n');el.hidden=!nums.length;el.textContent=nums.length?nums[nums.length-1]:'';
 if(sel===s)c+=' sel';if(s===chk&&!queue.length)c+=' check';if(hintM&&(s===hintM.f||s===hintM.t))c+=' hint';
 if(targets.some(m=>m.t===s))c+=' to'+(b[s]?' cap':'');
-let k='';if(!queue.length)for(let i=n-1;i>=Math.max(0,n-2);i--)if(G.marks[i]&&hist[i].turn===G.me&&G.moves[i].t===s&&!(G.moves[i+1]&&G.moves[i+1].t===s))k=G.marks[i];
+let k='';if(!queue.length)for(let i=n-1;i>=Math.max(0,n-2);i--)if(G.marks[i]&&G.moves[i].t===s&&!(G.moves[i+1]&&G.moves[i+1].t===s))k=G.marks[i];
 paint(cells,s,b[s],c,k)}
 if(fresh){slide(last.f,last.t);if(last.cas)slide(last.t>last.f?last.f+3:last.f-4,last.t>last.f?last.f+1:last.f-1)}
 shown=n;
+const mineK=Object.values(mineOnly(G.marks));$('key').innerHTML=Object.keys(MARK).map(k=>`<span>${badge(k)}<small>${MARK[k][1]}</small><b>${mineK.filter(x=>x===k).length}</b></span>`).join('');
 $('moves').innerHTML=logHTML(G.marks);$('moves').scrollLeft=$('moves').scrollWidth;
 $('capMe').innerHTML=taken(G.me);$('capBot').innerHTML=taken(-G.me);
 $('botAv').innerHTML=svg(-G.me*2);$('meAv').innerHTML=svg(G.me*6);
@@ -433,7 +438,10 @@ if(busy||G.await||P.turn!==G.me)return;
 const ms=targets.filter(m=>m.t===s);
 if(ms.length){if(ms.length>1){$('promoOpts').innerHTML='';for(const m of ms){const b=document.createElement('button');b.innerHTML=svg(m.p*G.me);b.style.height='56px';b.setAttribute('aria-label',NAME[m.p]);b.onclick=()=>{$('promo').close();play(m)};$('promoOpts').append(b)}$('promo').showModal()}else play(ms[0]);return}
 if(P.b[s]*G.me>0){sel=s;targets=legal(P).filter(m=>m.f===s)}else{sel=null;targets=[]}draw()}
-function apply(m){G.moves.push(m);P=make(P,m);hist.push(P);sel=null;targets=[];hintM=null;save()}
+function apply(m){G.moves.push(m);P=make(P,m);hist.push(P);sel=null;targets=[];hintM=null;save();const i=G.moves.length-1;if(net||hist[i].turn!==G.me)grade(i)}
+async function grade(i){const g=gen,m=G.moves[i],before=hist[i],game=G;
+const a=await ask({type:'analyze',pos:before,move:m,ms:900});if(g!==gen||G!==game||G.moves[i]!==m)return;
+G.marks[i]=review(before,m,a).k;save();draw();if($('over').open)summary()}
 function threatened(Q,s){const side=Q.b[s]>0?1:-1,T=Object.assign({},Q,{turn:-side,ep:-1});
 const caps=legal(T).filter(m=>m.t===s);if(!caps.length)return false;
 return caps.some(m=>{const N=make(T,m);const back=legal(N).some(x=>x.t===s);return !back||VAL[Math.abs(Q.b[s])]>VAL[Math.abs(Q.b[m.f])]+50})}
@@ -488,7 +496,8 @@ if(last&&last.k)show(last,warn?`<br><span class="warn">${warn}</span>`:'');
 else coach(warn?'Coach Viktor':'Your move',warn||'What did the bot just threaten?',warn?'warn':'');
 if(queue.length)setTimeout(()=>{if(g===gen)runPremove()},260)}
 const summaryHTML=marks=>{const n={};Object.values(marks).forEach(k=>n[k]=(n[k]||0)+1);return Object.keys(MARK).filter(k=>n[k]).map(k=>`<span>${badge(k)}${MARK[k][1]}: ${n[k]}</span>`).join('')};
-function summary(){$('summary').innerHTML=summaryHTML(G.marks)}
+const mineOnly=marks=>Object.fromEntries(Object.entries(marks).filter(([i])=>hist[i]&&hist[i].turn===G.me));
+function summary(){$('summary').innerHTML=summaryHTML(mineOnly(G.marks))}
 function end(){const r=result();queue=[];draw();summary();coach(r,'Open the game review to see where it turned.',r.includes('win')?'good':'');
 $('overTitle').textContent=r;$('overText').textContent=`${net?'Friend game':'Bot '+G.elo} · ${timed()?G.min+' min':'No clock'} · ${Math.ceil(G.moves.length/2)} moves`;
 $('goReview').hidden=!G.moves.length;if(!$('over').open)$('over').showModal()}
