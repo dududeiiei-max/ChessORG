@@ -1,7 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>chess.org</title>
-<meta name="claude:search" content="chess.org is a chess game for phones with a digital chess clock: bots rated about 400 to 1500 Elo, a coach, game review, a realistic chess clock, premoves, and online party play with a code.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Play chess against bots or a friend, with a coach and a digital clock.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
 <style>
 /* portrait. home: modes then settings. game: player, board, player, clock, coach */
@@ -116,6 +119,10 @@ main{background:var(--bg)}
 .times b{font-size:18px;white-space:nowrap}.times button{padding:4px 2px}.times{grid-template-columns:repeat(4,1fr)}#pmin{grid-template-columns:repeat(4,1fr)}
 </style>
 
+<style>[hidden]{display:none!important}body{margin:0}</style>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="wl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f7f7f4"/><stop offset="1" stop-color="#d4d4ce"/></linearGradient>
 <linearGradient id="bl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b5855"/><stop offset=".45" stop-color="#3a3835"/><stop offset="1" stop-color="#201f1d"/></linearGradient>
@@ -175,7 +182,7 @@ main{background:var(--bg)}
 <dialog id="over"><h3 id="overTitle"></h3><p id="overText"></p><div class="grid2" id="summary"></div><button class="pri" id="goReview" style="width:100%">Game review with Coach Viktor</button><div class="row"><button id="rematch">Play again</button><button id="toHome">Home</button><button id="see">View board</button></div></dialog>
 <dialog id="promo"><h3>Promote pawn to</h3><div class="row" id="promoOpts"></div></dialog>
 <dialog id="party"><h3>Play a friend</h3>
-  <p>Your friend needs to open this same page, signed in to Claude, after you give them access from the Share menu.</p>
+  <p>Your friend opens this same website and enters your code.</p>
   <div class="seg" id="pmin"></div>
   <button class="pri" id="create" style="width:100%;margin-top:8px">Create party</button>
   <p style="margin:10px 0 4px">Or join with a party code</p>
@@ -531,8 +538,36 @@ const rgo=i=>{if(!rv.data)return;rv.i=Math.max(0,Math.min(G.moves.length,i));rsh
 function closeReview(){rv.token++;$('review').hidden=true;$('game').hidden=false;draw()}
 
 /* ---------- online party ---------- */
+/* online play for a self-hosted site: players connect directly (PeerJS); the party creator relays presence */
+const PeerRoom={join(name,role){return new Promise((resolve,reject)=>{
+const hostId='chessorg-'+name,peer=role==='h'?new Peer(hostId):new Peer(),conns=new Map(),others=new Map(),seen=new Map(),cbs=[];
+let mine={},self={peer:'',sameTab:true,presence:mine},timer,ready=false,closed=false;
+const fire=()=>setTimeout(()=>{if(!closed)cbs.forEach(f=>f())});
+const send=(c,d)=>{if(c.open)c.send(d)};
+const relay=(d,skip)=>conns.forEach((c,id)=>{if(id!==skip)send(c,d)});
+const set=(id,presence)=>{others.set(id,{peer:id,sameTab:false,presence});fire()};
+function drop(id){const c=conns.get(id);if(!c)return;conns.delete(id);seen.delete(id);if(role==='h'){others.delete(id);relay({id,gone:1})}else others.clear();c.close();fire()}
+function wire(c,done){c.on('open',()=>{conns.set(c.peer,c);seen.set(c.peer,Date.now());send(c,{id:self.peer,p:mine});
+if(role==='h')others.forEach(o=>send(c,{id:o.peer,p:o.presence}));done&&done()});
+c.on('data',d=>{seen.set(c.peer,Date.now());if(!d||d.ping)return;
+if(d.gone){others.delete(d.id);return fire()}
+const id=role==='h'?c.peer:String(d.id);if(d.p&&typeof d.p==='object'){set(id,d.p);if(role==='h')relay({id,p:d.p},c.peer)}});
+c.on('close',()=>drop(c.peer));c.on('error',()=>drop(c.peer))}
+const api={peers:()=>[self,...others.values()],onPeers(f){cbs.push(f);fire()},
+presence(p){mine=Object.assign({},mine,p);self={peer:self.peer,sameTab:true,presence:mine};
+if(role==='h')relay({id:self.peer,p:mine});else conns.forEach(c=>send(c,{p:mine}));fire();return Promise.resolve()},
+leave(){closed=true;clearInterval(timer);removeEventListener('pagehide',api.leave);peer.destroy();return Promise.resolve()}};
+const fail=()=>{if(!ready){clearTimeout(limit);api.leave();reject(new Error('join failed'))}};
+const ok=()=>{if(ready)return;ready=true;clearTimeout(limit);
+timer=setInterval(()=>{const now=Date.now();conns.forEach((c,id)=>{send(c,{ping:1});if(now-seen.get(id)>15000)drop(id)})},2000);
+addEventListener('pagehide',api.leave);resolve(api)};
+const limit=setTimeout(fail,15000);
+peer.on('open',id=>{self={peer:id,sameTab:true,presence:mine};if(role==='h')ok();else wire(peer.connect(hostId,{reliable:true}),ok)});
+if(role==='h')peer.on('connection',c=>wire(c));
+peer.on('error',fail);
+peer.on('disconnected',()=>{if(!closed&&!peer.destroyed)peer.reconnect()})})}};
 let room=null;
-const roomReady=typeof claude!=='undefined'&&claude.use?claude.use('room').catch(()=>null):Promise.resolve(null);
+const roomReady=Promise.resolve(typeof Peer==='function'?PeerRoom:null);
 const codes=list=>list.map(m=>m.f+'.'+m.t+(m.p?'.'+m.p:'')).join(' ');
 function publish(){if(!net||!net.room)return;const sent=G&&net.started?G.moves.slice(0,G.await?-1:undefined):[];
 const p={r:net.role,n:net.n,m:codes(sent),o:net.flag};
@@ -575,8 +610,8 @@ function rematch(){if(net.role==='h'){net.color=-net.color;net.ended=false;netGa
 else{net.room.presence({again:net.n}).catch(()=>{});coach('Rematch requested','Waiting for your friend.')}}
 async function party(role,code){$('perr').textContent='Connecting…';
 room=await roomReady;
-if(!room){$('perr').textContent='Online play isn’t available in this view. Open the published page on claude.ai, signed in.';return}
-let r;try{r=await room.join('party-'+code.toLowerCase())}catch(e){$('perr').textContent='Could not join the party. Check that you have access to this page, then try again.';return}
+if(!room){$('perr').textContent='Online play could not load. Check your internet connection and reload.';return}
+let r;try{r=await room.join('party-'+code.toLowerCase(),role)}catch(e){$('perr').textContent='Could not connect. Check the code, and try another network (Wi-Fi or mobile data).';return}
 $('party').close();$('perr').textContent='';
 net={room:r,role,code,n:0,opp:null,flag:null,ready:false,started:false,ended:false,seen:null};
 if(role==='h'){net.min=S.pmin;net.color=S.side||(Math.random()<.5?1:-1);netGame(net.color,net.min,0);coach('Party created',`Send this code to your friend: <span class="code">${code}</span>`)}
@@ -625,5 +660,5 @@ S=Object.assign(S,load('chess2set'));
 const saved=load('chess5');if(saved&&saved.moves&&saved.clock){G=saved;try{restore()}catch(e){G=null}}
 menu();
 </script>
-
-</body></html>
+</body>
+</html>
