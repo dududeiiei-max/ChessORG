@@ -752,16 +752,16 @@ const gameId=()=>net?'n-'+net.code+'-'+G.gid:'b-'+G.gid;
 const isRated=()=>G&&(net?true:G.min>0);
 /* score: 1 win, .5 draw, 0 loss. Each game counts once. */
 function settle(score){if(!isRated()||G.moves.length<2||!G.gid)return'';const id=gameId();if(stats.done.includes(id))return G.delta||'';
-const foe=net?net.opRating||800:G.elo,exp=1/(1+Math.pow(10,(foe-stats.rating)/400)),k=stats.games<30?40:20,old=stats.rating,before=titleOf(old);
-stats.rating=Math.max(100,Math.round(old+k*(score-exp)));stats.games++;stats[score===1?'w':score===0?'l':'d']++;stats.done=[...stats.done,id].slice(-30);
+const old=stats.rating,before=titleOf(old);
+stats.rating=Math.max(100,old+(score===1?20:score===0?-20:0));stats.games++;stats[score===1?'w':score===0?'l':'d']++;stats.done=[...stats.done,id].slice(-30);
 const diff=stats.rating-old,now=titleOf(stats.rating);
 G.delta=`Rating ${diff>=0?'+':''}${diff} → ${stats.rating}`+(now&&(!before||now[0]>before[0])?` · New title: ${now[1]} ${now[2]}!`:'');
 saveStats();save();showRank();return G.delta}
 const scoreOf=r=>/You win/.test(r)?1:/^Draw/.test(r)?.5:0;
 const tag=r=>{const t=titleOf(r);return t?t[1]+' ':''};
 function showRank(){const t=titleOf(stats.rating),next=[...TITLES].reverse().find(x=>x[0]>stats.rating);
-$('rank').textContent=`${t?t[1]+' · ':''}Elo ${stats.rating} · ${stats.w}W ${stats.l}L ${stats.d}D`;
-$('rankNext').textContent=next?`${next[0]-stats.rating} points to ${next[1]}`:'Highest title reached';
+$('rank').textContent=`${t?t[1]+' · ':''}Elo ${stats.rating}`;
+$('rankNext').textContent=`Wins ${stats.w} · Losses ${stats.l} · Draws ${stats.d} · `+(next?`${next[0]-stats.rating} points to ${next[1]}`:'Highest title reached');
 $('who').textContent=user?'Signed in as '+(user.email||user.displayName||'Google user'):'Playing as guest';
 $('signin').textContent=user?'Sign out':'Sign in with Google'}
 const authMsg=t=>$('authMsg').textContent=t;
@@ -773,7 +773,7 @@ auth.onAuthStateChanged(async u=>{user=u;loadStats();showRank();if(!u)return;
 if(!cleanName(S.name)&&u.displayName){S.name=cleanName(u.displayName);store('chess2set',S);profile()}
 try{const doc=await cloud.collection('players').doc(u.uid).get();if(user!==u)return;
 if(doc.exists){const c=clean(doc.data());if(c.games>=stats.games){stats=c;store(statKey(),stats)}else saveStats()}else saveStats();authMsg('')}catch(e){authMsg('Could not load your cloud rating. Check your connection.')}showRank()});
-$('signin').onclick=()=>{authMsg('');if(user)return auth.signOut();auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>authMsg(e.code==='auth/popup-closed-by-user'?'':'Sign-in failed. Open the site in Chrome or Safari and try again.'))}}
+$('signin').onclick=()=>{authMsg('');if(user)return auth.signOut();auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>authMsg(e.code==='auth/popup-closed-by-user'?'':e.code==='auth/unauthorized-domain'?'Sign-in failed: add '+location.hostname+' to Authorized domains in Firebase.':'Sign-in failed ('+(e.code||'unknown')+'). Open the site in Chrome or Safari and try again.'))}}
 catch(e){authMsg('Sign-in could not start. Check config.js.')}}
 
 /* ---------- chat (online games) ---------- */
