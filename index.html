@@ -42,6 +42,7 @@ button:disabled{opacity:.4;cursor:default}
 #game[hidden],#review[hidden]{display:none}
 .boardwrap{align-self:center;flex:none;width:min(100cqh - 12px,100cqw - 300px);aspect-ratio:1;padding:7px;border-radius:8px;background:repeating-linear-gradient(93deg,#5a3319 0 3px,#4a2913 3px 7px,#643a1d 7px 9px);box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 0 0 1px #a8723f}
 .board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;touch-action:manipulation;box-shadow:0 0 0 1px #2a160a}
+#board{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.drag{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%)}.drag svg{width:100%;height:100%;filter:drop-shadow(0 6px 5px rgba(0,0,0,.45))}
 .sq{position:relative;border:0;border-radius:0;padding:0;min-height:0;min-width:0;background:repeating-linear-gradient(87deg,rgba(120,70,25,.13) 0 2px,transparent 2px 7px,rgba(255,240,200,.18) 7px 9px,transparent 9px 15px),var(--light)}
 .sq.d{background:repeating-linear-gradient(93deg,rgba(40,15,0,.28) 0 2px,transparent 2px 6px,rgba(255,200,140,.09) 6px 8px,transparent 8px 13px),var(--dark)}
 .pc,.pc svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -135,6 +136,7 @@ h4{margin:8px 0 4px;font-size:12px;color:var(--mute)}
 .faces{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:10px 0}.faces button{font-size:20px;padding:0;min-width:0}.faces button[aria-pressed=true]{border:2px solid var(--accent)}
 #admin{width:min(94vw,460px);max-height:85vh;overflow:auto;background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:12px}
 .prow{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.prow div{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}.prow input{width:110px;font:inherit;letter-spacing:normal;text-align:left;text-transform:none;background:var(--card);border:1px solid var(--line);padding:0 8px}#adminClose{width:100%;margin-top:8px}
+.ttl{display:inline-block;background:#772527;color:#fff;border-radius:6px;padding:0 6px;font-weight:800;line-height:1.5}
 #rank{font-weight:700;font-size:18px;color:var(--accent)}.panel small{color:var(--mute);font-size:12px}
 #chat{order:6;background:var(--card2);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px}
 #log{height:76px;overflow-y:auto;font-size:13px;overflow-wrap:anywhere}
@@ -438,7 +440,7 @@ const c='sq'+(((s>>3)+(s&7))%2?' d':'')+cls;if(el.className!==c)el.className=c;
 let e=el.querySelector('.bdg');if((e?e.dataset.k:'')!==(mark||'')){if(e)e.remove();if(mark){el.insertAdjacentHTML('beforeend',badge(mark));el.lastChild.dataset.k=mark}}
 el.setAttribute('aria-label',sqn(s)+(p?' '+(p>0?'white ':'black ')+NAME[Math.abs(p)]:''))}
 function slide(f,t){const a=cells[f].getBoundingClientRect(),b=cells[t].getBoundingClientRect(),pc=cells[t].querySelector('.pc');
-const sx=a.left-b.left,sy=a.top-b.top;
+const sx=a.left-b.left,sy=a.top-b.top;if(dropping)return;
 if(pc.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pc.animate([{transform:`translate(${sx}px,${sy}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.3,.7,.3,1)'})}
 function draw(){if(orient!==G.me||!cells.length){cells=makeBoard($('board'),G.me!==1,tap);orient=G.me;shown=G.moves.length}
 const n=G.moves.length,last=G.moves[n-1],chk=inCheck(P)?kingSq(P,P.turn):-1,b=queue.length?virtualBoard():P.b,fresh=n===shown+1,r=result();
@@ -456,8 +458,8 @@ shown=n;
 const mineK=Object.values(mineOnly(G.marks));$('key').innerHTML=Object.keys(MARK).map(k=>`<span>${badge(k)}<small>${MARK[k][1]}</small><b>${mineK.filter(x=>x===k).length}</b></span>`).join('');
 $('moves').innerHTML=logHTML(G.marks);$('moves').scrollLeft=$('moves').scrollWidth;
 $('capMe').innerHTML=taken(G.me);$('capBot').innerHTML=taken(-G.me);
-putAv($('botAv'),net?net.opAv:botWho().face,-G.me*2);putAv($('meAv'),S.av,G.me*6);$('meName').textContent=tag(stats.rating)+myName()+' · '+stats.rating;$('chat').hidden=!net;
-$('botName').textContent=net?(net.ready?tag(net.opRating)+(net.opName||'Friend')+' · '+net.opRating:'Waiting for friend…'):botWho().name+' · '+G.elo+(busy&&P.turn!==G.me?' is thinking…':'');
+putAv($('botAv'),net?net.opAv:botWho().face,-G.me*2);putAv($('meAv'),S.av,G.me*6);named($('meName'),stats.rating,myName()+' · '+stats.rating);$('chat').hidden=!net;
+if(net&&net.ready)named($('botName'),net.opRating,(net.opName||'Friend')+' · '+net.opRating);else $('botName').textContent=net?'Waiting for friend…':botWho().name+' · '+G.elo+(busy&&P.turn!==G.me?' is thinking…':'');
 $('mode').textContent=net?'Party '+net.code:timed()?G.min+' min rated':'Coach (unrated)';
 $('again').textContent=net?(r?'Rematch':'Resign'):'Restart';
 $('status').textContent=r||(net&&!net.ready?'Not connected':P.turn===G.me?(inCheck(P)?'You are in check!':'Your move'):'You can premove');
@@ -483,6 +485,24 @@ G.marks[i]=review(before,m,a).k;save();draw();if($('over').open)summary()}
 function threatened(Q,s){const side=Q.b[s]>0?1:-1,T=Object.assign({},Q,{turn:-side,ep:-1});
 const caps=legal(T).filter(m=>m.t===s);if(!caps.length)return false;
 return caps.some(m=>{const N=make(T,m);const back=legal(N).some(x=>x.t===s);return !back||VAL[Math.abs(Q.b[s])]>VAL[Math.abs(Q.b[m.f])]+50})}
+
+/* drag and drop: tapping still works; a drag selects the piece and drops it on a target */
+let drag=null,dropping=false,dragged=false;
+const squareAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('#board .sq');return c?cells.indexOf(c):-1};
+const canDrag=s=>!paused&&!result()&&!pending&&!(net&&!net.ready)&&(premoving()?virtualBoard()[s]*G.me>0:!busy&&!G.await&&P.turn===G.me&&P.b[s]*G.me>0);
+function select(s){if(sel===s)return true;sel=null;targets=[];tap(s);return sel===s}
+function hover(s){for(const c of cells)c.style.outline='';if(s>=0){cells[s].style.outline='3px solid #fff';cells[s].style.outlineOffset='-3px'}}
+function endDrag(){if(!drag)return;if(drag.ghost){drag.ghost.remove();cells[drag.s].querySelector('.pc').style.opacity='';hover(-1)}drag=null}
+$('board').addEventListener('pointerdown',e=>{endDrag();dragged=false;if(!e.isPrimary||e.button>0||!G)return;const s=squareAt(e);if(s>=0&&canDrag(s))drag={s,id:e.pointerId,x:e.clientX,y:e.clientY,ghost:null}});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
+if(!drag.ghost){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;if(!canDrag(drag.s)||!select(drag.s))return endDrag();
+const pc=cells[drag.s].querySelector('.pc'),g=document.createElement('div');g.className='drag';g.innerHTML=pc.innerHTML;g.style.width=g.style.height=cells[drag.s].offsetWidth*1.6+'px';document.body.append(g);pc.style.opacity='.3';drag.ghost=g;dragged=true}
+e.preventDefault();drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';hover(squareAt(e))});
+addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const{s,ghost}=drag,t=ghost?squareAt(e):-1;endDrag();
+if(t<0||t===s||!canDrag(s)||!select(s)||!targets.some(m=>m.t===t))return;dropping=true;try{tap(t)}finally{dropping=false}});
+addEventListener('pointercancel',endDrag);
+/* a finished drag must not also count as a tap */
+$('board').addEventListener('click',e=>{if(dragged&&e.detail){dragged=false;e.stopPropagation()}},true);
 
 /* opening book: known lines, matched by position so move order can differ */
 const OPENINGS=[
@@ -761,9 +781,9 @@ const diff=stats.rating-old,now=titleOf(stats.rating);
 G.delta=`Rating ${diff>=0?'+':''}${diff} → ${stats.rating}`+(now&&(!before||now[0]>before[0])?` · New title: ${now[1]} ${now[2]}!`:'');
 saveStats();save();showRank();return G.delta}
 const scoreOf=r=>/You win/.test(r)?1:/^Draw/.test(r)?.5:0;
-const tag=r=>{const t=titleOf(r);return t?t[1]+' ':''};
+const named=(el,r,text)=>{const t=titleOf(r);el.textContent=text;if(t){const b=document.createElement('span');b.className='ttl';b.textContent=t[1];el.prepend(b,' ')}};
 function showRank(){const t=titleOf(stats.rating),next=[...TITLES].reverse().find(x=>x[0]>stats.rating);
-$('rank').textContent=`${t?t[1]+' · ':''}Elo ${stats.rating}`;
+named($('rank'),stats.rating,`Elo ${stats.rating}`);
 $('rankNext').textContent=`Wins ${stats.w} · Losses ${stats.l} · Draws ${stats.d} · `+(next?`${next[0]-stats.rating} points to ${next[1]}`:'Highest title reached');
 $('who').textContent=user?'Signed in as '+(user.email||user.displayName||'Google user'):'Playing as guest';
 $('signin').textContent=user?'Sign out':'Sign in with Google';$('adminBtn').hidden=!isAdmin()}
