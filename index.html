@@ -42,7 +42,7 @@ button:disabled{opacity:.4;cursor:default}
 #game[hidden],#review[hidden]{display:none}
 .boardwrap{align-self:center;flex:none;width:min(100cqh - 12px,100cqw - 300px);aspect-ratio:1;padding:7px;border-radius:8px;background:repeating-linear-gradient(93deg,#5a3319 0 3px,#4a2913 3px 7px,#643a1d 7px 9px);box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 0 0 1px #a8723f}
 .board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;touch-action:manipulation;box-shadow:0 0 0 1px #2a160a}
-#board{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.drag{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%)}.drag svg{width:100%;height:100%;filter:drop-shadow(0 6px 5px rgba(0,0,0,.45))}
+#board{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.drag{position:fixed;left:0;top:0;z-index:50;pointer-events:none;will-change:transform}.drag svg{width:100%;height:100%}
 .sq{position:relative;border:0;border-radius:0;padding:0;min-height:0;min-width:0;background:repeating-linear-gradient(87deg,rgba(120,70,25,.13) 0 2px,transparent 2px 7px,rgba(255,240,200,.18) 7px 9px,transparent 9px 15px),var(--light)}
 .sq.d{background:repeating-linear-gradient(93deg,rgba(40,15,0,.28) 0 2px,transparent 2px 6px,rgba(255,200,140,.09) 6px 8px,transparent 8px 13px),var(--dark)}
 .pc,.pc svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -173,6 +173,8 @@ main{background:radial-gradient(60% 40% at 12% 8%,rgba(125,175,255,.45),transpar
 dialog,#admin{background:rgba(255,255,255,.97);color:var(--fg);box-shadow:0 20px 60px rgba(40,50,90,.28)}
 dialog::backdrop{background:rgba(214,220,236,.82)}
 .av{background:#dfe3ee}.sw b{text-shadow:0 0 1px rgba(0,0,0,.35)}
+/* no live shadows on pieces: they made dragging stutter on phones */
+.pc svg{filter:none}
 </style>
 
 <style>[hidden]{display:none!important}body{margin:0}</style>
@@ -569,14 +571,18 @@ let drag=null,dropping=false,dragged=false;
 const squareAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('#board .sq');return c?cells.indexOf(c):-1};
 const canDrag=s=>!paused&&!result()&&!pending&&!(net&&!net.ready)&&(premoving()?virtualBoard()[s]*G.me>0:!busy&&!G.await&&P.turn===G.me&&P.b[s]*G.me>0);
 function select(s){if(sel===s)return true;sel=null;targets=[];tap(s);return sel===s}
-function hover(s){for(const c of cells)c.style.outline='';if(s>=0){cells[s].style.outline='3px solid #fff';cells[s].style.outlineOffset='-3px'}}
+/* the square under the finger, worked out from the board's position (cheaper than asking the page on every move) */
+const dragSquare=(e,r)=>{const x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);if(x<0||x>7||y<0||y>7)return -1;const i=y*8+x;return G.me===1?i:63-i};
+const follow=(g,e)=>g.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-60%)`;
+let hovered=-1;
+function hover(s){if(s===hovered)return;if(hovered>=0&&cells[hovered])cells[hovered].style.outline='';hovered=s;if(s>=0){cells[s].style.outline='3px solid #fff';cells[s].style.outlineOffset='-3px'}}
 function endDrag(){if(!drag)return;if(drag.ghost){drag.ghost.remove();cells[drag.s].querySelector('.pc').style.opacity='';hover(-1)}drag=null}
 $('board').addEventListener('pointerdown',e=>{endDrag();dragged=false;if(!e.isPrimary||e.button>0||!G)return;const s=squareAt(e);if(s>=0&&canDrag(s))drag={s,id:e.pointerId,x:e.clientX,y:e.clientY,ghost:null}});
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
 if(!drag.ghost){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;if(!canDrag(drag.s)||!select(drag.s))return endDrag();
-const pc=cells[drag.s].querySelector('.pc'),g=document.createElement('div');g.className='drag';g.innerHTML=pc.innerHTML;g.style.width=g.style.height=cells[drag.s].offsetWidth*1.6+'px';document.body.append(g);pc.style.opacity='.3';drag.ghost=g;dragged=true}
-e.preventDefault();drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';hover(squareAt(e))});
-addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const{s,ghost}=drag,t=ghost?squareAt(e):-1;endDrag();
+const pc=cells[drag.s].querySelector('.pc'),g=document.createElement('div');g.className='drag';g.innerHTML=pc.innerHTML;g.style.width=g.style.height=cells[drag.s].offsetWidth*1.6+'px';document.body.append(g);pc.style.opacity='.3';drag.ghost=g;drag.rect=$('board').getBoundingClientRect();dragged=true}
+e.preventDefault();follow(drag.ghost,e);hover(dragSquare(e,drag.rect))});
+addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const{s,ghost,rect}=drag,t=ghost?dragSquare(e,rect):-1;endDrag();
 if(t<0||t===s||!canDrag(s)||!select(s)||!targets.some(m=>m.t===t))return;dropping=true;try{tap(t)}finally{dropping=false}});
 addEventListener('pointercancel',endDrag);
 /* a finished drag must not also count as a tap */
