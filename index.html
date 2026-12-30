@@ -879,12 +879,12 @@ all.forEach(([id,d])=>$('adminList').append(playerRow(id,d)));$('adminMsg').text
 catch(e){$('adminMsg').textContent='Could not load players. Check the Firestore rules.'}}
 $('adminBtn').onclick=openAdmin;$('adminClose').onclick=()=>$('admin').close();
 /* ---------- leaderboard and quick match (website only) ---------- */
-const profileData=()=>({name:cleanName(S.name)||cleanName(user&&user.displayName)||'Player',fr:frameId(S.frame),nc:colorId(S.nc)});
+const profileData=()=>({name:cleanName(S.name)||cleanName(user&&user.displayName)||'Player',fr:frameId(S.frame),nc:colorId(S.nc),av:validImg(S.av)?S.av:''});
 async function openBoard(){$('leadList').textContent='';$('leaders').showModal();if(!user)return $('leadMsg').textContent='Sign in with Google to see the leaderboard.';
 $('leadMsg').textContent='Loading…';try{const snap=await cloud.collection('players').orderBy('rating','desc').limit(20).get();
 snap.docs.forEach((d,i)=>{const data=d.data(),c=clean(data),li=document.createElement('li'),pos=document.createElement('span'),av=document.createElement('span'),nm=document.createElement('span'),elo=document.createElement('span');
-pos.className='pos';pos.textContent=['🥇','🥈','🥉'][i]||i+1;av.className='av';av.textContent='♟';nm.className='nm';elo.className='elo';elo.textContent=c.rating;
-named(nm,c.rating,cleanName(data.name)||'Player');dress(av,nm,data.fr,data.nc);if(d.id===user.uid)li.className='mine';li.append(pos,av,nm,elo);$('leadList').append(li)});
+pos.className='pos';pos.textContent=['🥇','🥈','🥉'][i]||i+1;av.className='av';putAv(av,data.av,6);nm.className='nm';const label=document.createElement('span');nm.append(label);elo.className='elo';elo.textContent=c.rating;
+named(label,c.rating,cleanName(data.name)||'Player');dress(av,label,data.fr,data.nc);if(d.id===user.uid)li.className='mine';li.append(pos,av,nm,elo);$('leadList').append(li)});
 $('leadMsg').textContent=snap.docs.length?'':'No players yet.'}catch(e){$('leadMsg').textContent='Could not load. The site owner needs to update the Firestore rules.'}}
 let seek=null,qmin=5;
 const partyCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>A[x%32]).join('')};
