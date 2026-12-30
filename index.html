@@ -153,6 +153,9 @@ h4{margin:8px 0 4px;font-size:12px;color:var(--mute)}
 #leadList{list-style:none;margin:8px 0;padding:0}#leadList li{display:flex;align-items:center;gap:12px;padding:9px 2px;border-top:1px solid var(--line)}#leadList li.mine{background:rgba(90,150,255,.14)}#leadList .pos{width:26px;text-align:center;font-weight:700;flex:none}#leadList .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}#leadList .elo{font-weight:700;flex:none}#leaders button,#match button{width:100%;margin-top:6px}#match .seg button{margin:0}
 #confetti{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;pointer-events:none;overflow:hidden}#confetti i{position:absolute;top:-4vh;width:8px;height:14px}
 #puzzle{padding:12px}#puzzle .pzwrap{width:100%;aspect-ratio:1;margin:6px 0}#pzBoard{touch-action:none;user-select:none;-webkit-user-select:none}#pzMsg{font-weight:700;margin:4px 0}.pzrow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#admin h4{margin:12px 0 4px;font-size:13px}#admin input{width:100%;min-width:0;font:inherit;letter-spacing:normal;text-align:left;text-transform:none;background:var(--card);border:1px solid var(--line);padding:0 10px}
+.arow{display:flex;gap:6px;margin-top:6px}.arow>*{flex:1;min-width:0}.arow input{flex:2}#adminClose{width:100%;margin-top:10px}
+details.prow{border-top:1px solid var(--line);padding:6px 0}details.prow summary{cursor:pointer;min-height:36px;display:flex;align-items:center;overflow-wrap:anywhere;font-weight:700}#announce span{overflow-wrap:anywhere}
 #rank{display:block;font-weight:700;font-size:15px;color:var(--accent)}.panel small{color:var(--mute);font-size:12px}
 #chat{order:6;background:var(--card2);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px}
 #log{height:76px;overflow-y:auto;font-size:13px;overflow-wrap:anywhere}
@@ -190,13 +193,16 @@ dialog::backdrop{background:rgba(214,220,236,.82)}
 </defs></svg>
 
 <main>
-<dialog id="admin" aria-labelledby="adminTitle"><h2 id="adminTitle">Admin · players</h2><small id="adminMsg" role="status"></small><div id="adminList"></div><button id="adminClose">Close</button></dialog>
+<dialog id="admin" aria-labelledby="adminTitle"><h3 id="adminTitle">Admin menu</h3><small id="adminStats"></small>
+<h4>Announcement to all players</h4><input id="annIn" maxlength="140" placeholder="Message on the home page" aria-label="Announcement"><div class="arow"><button id="annPost" class="pri">Post</button><button id="annClear">Remove</button></div>
+<h4>Players</h4><input id="findIn" type="search" placeholder="Search by name" aria-label="Search players"><small id="adminMsg" role="status"></small><div id="adminList"></div><button id="adminClose">Close</button></dialog>
 <dialog id="match" aria-labelledby="matchTitle"><h3 id="matchTitle">Quick match</h3><p>Pick a time. You will be matched with someone waiting for the same time.</p><div class="seg" id="qmin"></div><small id="matchMsg" role="status"></small><button id="matchGo" class="pri">Find opponent</button><button id="matchClose">Close</button></dialog>
 <dialog id="puzzle" aria-labelledby="pzTitle"><h3 id="pzTitle">Daily puzzle</h3><small id="pzInfo"></small><p id="pzMsg" role="status"></p><div class="pzwrap"><div class="board" id="pzBoard"></div></div>
 <div class="pzrow"><button id="pzHint">Hint</button><button id="pzSolve">Show answer</button><button id="pzNext">Practice more</button><button id="pzClose">Close</button></div></dialog>
 <section class="screen" id="home">
   <div class="brand"><span id="logo"></span><div><h1>chess.org</h1><p>Tournament board. Digital clock. A coach beside you.</p></div></div>
   <button class="play" id="me"><span class="av" id="homeAv"></span><span><b id="homeName"></b><span id="rank"></span></span></button>
+  <div class="panel" id="announce" role="status" hidden><b>📢 Announcement</b><span id="annText"></span></div>
   <div class="tab" id="tab-play">
     <button id="resume" class="pri" hidden></button>
     <button class="play" id="practice"><span class="face" id="coachFace"></span><span><b id="practiceName">Learn with Coach Viktor</b><small>No clock, hints and move review</small></span></button>
@@ -865,7 +871,7 @@ if(other!==net.seen){net.seen=other;return absorb(other)}}
 draw()}
 function rematch(){if(net.role==='h'){net.color=-net.color;net.ended=false;netGame(net.color,net.min,net.n+1);net.ready=true;publish();coach('New game','Colors are swapped.','good')}
 else{net.room.presence({again:net.n}).catch(()=>{});coach('Rematch requested','Waiting for your friend.')}}
-async function party(role,code,min){$('perr').textContent='Connecting…';
+async function party(role,code,min){if(banned){$('perr').textContent='This account is banned from online play.';return}$('perr').textContent='Connecting…';
 room=await roomReady;
 if(!room){$('perr').textContent='Online play could not load. Check your internet connection and reload.';return}
 let r;try{r=await room.join('party-'+code.toLowerCase(),role)}catch(e){$('perr').textContent='Could not connect. Check the code, and try another network (Wi-Fi or mobile data).';return}
@@ -910,17 +916,38 @@ const isAdmin=()=>!!(user&&cloud&&window.ADMIN_UID&&user.uid===window.ADMIN_UID)
 let unwatch=null;
 function watchMine(u){if(unwatch)unwatch();unwatch=null;const ref=cloud.collection('players').doc(u.uid);if(!ref.onSnapshot)return;
 unwatch=ref.onSnapshot(s=>{if(user!==u||!s.exists)return;const c=clean(s.data());if(c.adm>stats.adm){stats=c;store(statKey(),stats);showRank()}if(num(s.data().pat,0,1e15)>(S.pat||0))syncProfile(u,s.data())},()=>{})}
-function playerRow(id,data){const row=document.createElement('div'),info=document.createElement('div'),input=document.createElement('input'),save=document.createElement('button'),reset=document.createElement('button');
-let c=clean(data);const name=cleanName(data.name)||'Player '+id.slice(0,6),show=()=>{info.textContent=`${name} · Elo ${c.rating} · Wins ${c.w} · Losses ${c.l} · Draws ${c.d}`;input.value=c.rating};
-const apply=async change=>{const next={...change,adm:Date.now()};try{await cloud.collection('players').doc(id).update(next);c={...c,...next};show();$('adminMsg').textContent='Saved: '+name}catch(e){$('adminMsg').textContent='Could not save. Check the Firestore rules.'}};
-row.className='prow';input.type='number';input.min=100;input.max=3500;input.setAttribute('aria-label','Elo for '+name);save.textContent='Save Elo';reset.textContent='Reset';
-save.onclick=()=>{const v=Number(input.value);if(!input.value||!(v>=100&&v<=3500))return $('adminMsg').textContent='Elo must be from 100 to 3500.';apply({rating:Math.round(v)})};
-reset.onclick=()=>{if(reset.textContent==='Reset'){reset.textContent='Tap again to reset';setTimeout(()=>reset.textContent='Reset',3000);return}reset.textContent='Reset';apply({rating:800,games:0,w:0,l:0,d:0})};
-row.append(info,input,save,reset);show();return row}
-async function openAdmin(){if(!isAdmin())return;$('adminList').textContent='';$('adminMsg').textContent='Loading…';$('admin').showModal();
-try{const snap=await cloud.collection('players').get();const all=snap.docs.map(d=>[d.id,d.data()]).sort((a,b)=>clean(b[1]).rating-clean(a[1]).rating);
-all.forEach(([id,d])=>$('adminList').append(playerRow(id,d)));$('adminMsg').textContent=all.length+' signed-in players'}
+function playerRow(id,data,isOut){const el=(t,p)=>Object.assign(document.createElement(t),p||{});
+let c=clean(data),name=cleanName(data.name)||'Player '+id.slice(0,6),out=isOut;
+const row=el('details',{className:'prow'}),head=el('summary'),info=el('small'),nameIn=el('input',{maxLength:16}),saveName=el('button',{textContent:'Save name'}),
+eloIn=el('input',{type:'number',min:100,max:3500}),saveElo=el('button',{textContent:'Save Elo'}),reset=el('button',{textContent:'Reset Elo'}),ban=el('button'),line=(...k)=>{const d=el('div',{className:'arow'});d.append(...k);return d};
+const show=()=>{row.dataset.name=name.toLowerCase();head.textContent=`${out?'🚫 ':''}${name} · ${c.rating}`;info.textContent=`Wins ${c.w} · Losses ${c.l} · Draws ${c.d} · ID ${id.slice(0,6)}`;
+nameIn.value=name;eloIn.value=c.rating;nameIn.setAttribute('aria-label','Name of '+name);eloIn.setAttribute('aria-label','Elo for '+name);ban.textContent=out?'Unban':'Ban from online play'};
+const say=t=>$('adminMsg').textContent=t,fail=()=>say('Could not save. Check the Firestore rules.');
+const apply=async change=>{const next={...change,adm:Date.now()};try{await cloud.collection('players').doc(id).update(next);c={...c,...next};if(next.name)name=next.name;show();say('Saved: '+name)}catch(e){fail()}};
+const confirmTap=(b,label,run)=>b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=label();return run()}b.dataset.sure=1;b.textContent='Tap again to confirm';setTimeout(()=>{delete b.dataset.sure;b.textContent=label()},3000)};
+saveName.onclick=()=>{const v=cleanName(nameIn.value);if(!v)return say('Type a name first.');apply({name:v,pat:Date.now()})};
+saveElo.onclick=()=>{const v=Number(eloIn.value);if(!eloIn.value||!(v>=100&&v<=3500))return say('Elo must be from 100 to 3500.');apply({rating:Math.round(v)})};
+confirmTap(reset,()=>'Reset Elo',()=>apply({rating:800,games:0,w:0,l:0,d:0}));
+confirmTap(ban,()=>out?'Unban':'Ban from online play',async()=>{if(id===user.uid)return say('You cannot ban yourself.');
+try{const ref=cloud.collection('bans').doc(id);if(out)await ref.delete();else await ref.set({at:Date.now()});out=!out;show();say((out?'Banned: ':'Unbanned: ')+name)}catch(e){fail()}});
+row.append(head,info,line(nameIn,saveName),line(eloIn,saveElo),line(reset,ban));show();return row}
+const bannedIds=async()=>{try{return new Set((await cloud.collection('bans').get()).docs.map(d=>d.id))}catch(e){return new Set()}};
+async function openAdmin(){if(!isAdmin())return;$('adminList').textContent='';$('adminStats').textContent='';$('findIn').value='';$('annIn').value=$('annText').textContent;$('adminMsg').textContent='Loading…';$('admin').showModal();
+try{const[snap,out]=await Promise.all([cloud.collection('players').get(),bannedIds()]);const all=snap.docs.map(d=>[d.id,d.data()]).sort((a,b)=>clean(b[1]).rating-clean(a[1]).rating);
+all.forEach(([id,d])=>$('adminList').append(playerRow(id,d,out.has(id))));const games=all.reduce((n,[,d])=>n+clean(d).games,0),titled=all.filter(([,d])=>titleOf(clean(d).rating)).length;
+$('adminStats').textContent=`${all.length} signed-in players · ${games} rated games played · ${titled} with a title · ${out.size} banned`;$('adminMsg').textContent=''}
 catch(e){$('adminMsg').textContent='Could not load players. Check the Firestore rules.'}}
+$('findIn').oninput=e=>{const q=e.target.value.trim().toLowerCase();for(const r of $('adminList').children)r.hidden=!r.dataset.name.includes(q)};
+const annRef=()=>cloud.collection('config').doc('announce');
+const showAnnounce=d=>{const t=d&&typeof d.text==='string'?d.text.slice(0,140):'';$('annText').textContent=t;$('announce').hidden=!t};
+async function announce(text){if(!isAdmin())return;try{await annRef().set({text,at:Date.now()});showAnnounce({text});$('annIn').value=text;$('adminMsg').textContent=text?'Announcement posted.':'Announcement removed.'}catch(e){$('adminMsg').textContent='Could not save. Check the Firestore rules.'}}
+$('annPost').onclick=()=>announce($('annIn').value.trim().slice(0,140));$('annClear').onclick=()=>announce('');
+function watchAnnounce(){try{const ref=annRef(),take=s=>showAnnounce(s.exists?s.data():null);if(ref.onSnapshot)ref.onSnapshot(take,()=>{});else ref.get().then(take).catch(()=>{})}catch(e){}}
+/* a banned account cannot use online play */
+let banned=false,unban=null;
+function watchBan(u){if(unban)unban();unban=null;banned=false;const paint=()=>$('quickMatch').hidden=banned||!cloud;paint();if(!u)return;
+try{const ref=cloud.collection('bans').doc(u.uid),take=s=>{if(user!==u)return;banned=s.exists;paint();if(banned){stopSeek();authMsg('This account is banned from online play.')}};
+if(ref.onSnapshot)unban=ref.onSnapshot(take,()=>{});else ref.get().then(take).catch(()=>{})}catch(e){}}
 $('adminBtn').onclick=openAdmin;$('adminClose').onclick=()=>$('admin').close();
 /* ---------- leaderboard and quick match (website only) ---------- */
 const profileData=()=>({name:cleanName(S.name)||cleanName(user&&user.displayName)||'Player',fr:frameId(S.frame),nc:colorId(S.nc),av:validImg(S.av)?S.av:'',pat:S.pat||0});
@@ -933,8 +960,8 @@ else if(custom&&!S.pat)S.pat=Date.now();
 if(!cleanName(S.name))S.name=cleanName(u.displayName);S.puid=u.uid;store('chess2set',S);profile()}
 let leadToken=0;
 async function openBoard(){const tok=++leadToken;$('leadList').textContent='';if(!cloud)return $('leadMsg').textContent='The leaderboard works on the website version.';if(!user)return $('leadMsg').textContent='Sign in with Google on the Profile tab to see the leaderboard.';
-$('leadMsg').textContent='Loading…';try{const snap=await cloud.collection('players').orderBy('rating','desc').limit(20).get();if(tok!==leadToken)return;
-snap.docs.forEach((d,i)=>{const data=d.data(),c=clean(data),li=document.createElement('li'),pos=document.createElement('span'),av=document.createElement('span'),nm=document.createElement('span'),elo=document.createElement('span');
+$('leadMsg').textContent='Loading…';try{const snap=await cloud.collection('players').orderBy('rating','desc').limit(30).get();const out=await bannedIds();if(tok!==leadToken)return;
+snap.docs.filter(d=>!out.has(d.id)).slice(0,20).forEach((d,i)=>{const data=d.data(),c=clean(data),li=document.createElement('li'),pos=document.createElement('span'),av=document.createElement('span'),nm=document.createElement('span'),elo=document.createElement('span');
 pos.className='pos';pos.textContent=['🥇','🥈','🥉'][i]||i+1;av.className='av';putAv(av,data.av,6);nm.className='nm';const label=document.createElement('span');nm.append(label);elo.className='elo';elo.textContent=c.rating;
 named(label,c.rating,cleanName(data.name)||'Player');dress(av,label,data.fr,data.nc,c.rating);if(d.id===user.uid)li.className='mine';li.append(pos,av,nm,elo);$('leadList').append(li)});
 $('leadMsg').textContent=snap.docs.length?'':'No players yet.'}catch(e){$('leadMsg').textContent='Could not load. The site owner needs to update the Firestore rules.'}}
@@ -1015,8 +1042,8 @@ $('installBtn').onclick=async()=>{if(!installer)return;const e=installer;install
 function initAuth(){const cfg=window.FIREBASE_CONFIG;
 if(typeof firebase==='undefined'){$('signin').hidden=true;authMsg('Google sign-in works on the website version.');return}
 if(!cfg||!cfg.apiKey){$('signin').onclick=()=>authMsg('Sign-in is not set up yet. The site owner needs to fill in config.js.');return}
-try{firebase.initializeApp(cfg);$('quickMatch').hidden=false;const auth=firebase.auth();cloud=firebase.firestore();
-auth.onAuthStateChanged(async u=>{user=u;loadStats();showRank();if(!u){if(unwatch)unwatch();unwatch=null;$('admin').close();return}
+try{firebase.initializeApp(cfg);$('quickMatch').hidden=false;const auth=firebase.auth();cloud=firebase.firestore();watchAnnounce();
+auth.onAuthStateChanged(async u=>{user=u;loadStats();showRank();watchBan(u);if(!u){if(unwatch)unwatch();unwatch=null;$('admin').close();return}
 try{const doc=await cloud.collection('players').doc(u.uid).get();if(user!==u)return;
 if(doc.exists){const c=clean(doc.data());if(c.adm>stats.adm||(c.adm===stats.adm&&c.games>=stats.games)){stats=c;store(statKey(),stats)}}syncProfile(u,doc.exists?doc.data():null);saveStats();watchMine(u);authMsg('')}catch(e){authMsg('Could not load your cloud rating. Check your connection.')}showRank()});
 $('signin').onclick=()=>{authMsg('');if(user)return auth.signOut();auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>authMsg(e.code==='auth/popup-closed-by-user'?'':e.code==='auth/unauthorized-domain'?'Sign-in failed: add '+location.hostname+' to Authorized domains in Firebase.':'Sign-in failed ('+(e.code||'unknown')+'). Open the site in Chrome or Safari and try again.'))}}
