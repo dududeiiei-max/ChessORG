@@ -131,7 +131,7 @@ main{background:var(--bg)}
 .av[data-fr=green]{box-shadow:0 0 0 3px #46c46e}
 .av[data-fr=neon]{box-shadow:0 0 0 2px #fff,0 0 8px 4px #c65cff}
 .av[data-fr=rainbow]{box-shadow:0 0 0 2px #ff5a5a,0 0 0 4px #ffd23f,0 0 0 6px #4cc3ff}
-.sw{display:flex;flex-wrap:wrap;gap:10px;padding:4px 2px}.sw button{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center}.sw button[aria-pressed=true]{border:2px solid var(--accent)}.sw .av{width:24px;height:24px}#frames button{width:58px;height:58px}#frames .av{width:30px;height:30px;margin:0}.sw b{font-size:20px}.sw-h{margin:8px 0 0;font-size:13px}
+.sw{display:flex;flex-wrap:wrap;gap:10px;padding:4px 2px}.sw button{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center}.sw button[aria-pressed=true]{border:2px solid var(--accent)}.sw .av{width:24px;height:24px}#frames button{width:58px;height:58px}#frames .av{width:30px;height:30px;margin:0}.sw b{font-size:20px}.sw-h{margin:8px 0 0;font-size:13px}#frames button{position:relative}.sw .lock{position:absolute;right:2px;bottom:1px;font-size:9px;font-weight:800;background:#772527;color:#fff;border-radius:4px;padding:0 3px;z-index:3}
 .rainbow{background:linear-gradient(90deg,#ff5a5a,#ffa24c,#ffd84d,#5fd68a,#4cc3ff,#c08bff,#ff85c8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;width:fit-content}.rainbow .ttl{-webkit-text-fill-color:#fff}.av img{width:100%;height:100%;object-fit:cover}
 #meName{display:inline-block;font-size:13px;margin-right:8px}#status{font-size:12px;color:var(--mute)}
 .who2{display:flex;gap:10px;align-items:center}.who2 input{font:700 17px var(--font);letter-spacing:0;text-transform:none;min-width:0}.av.big2{width:56px;height:56px;font-size:36px}
@@ -246,7 +246,7 @@ h4{margin:8px 0 4px;font-size:12px;color:var(--mute)}
 <dialog id="profile"><h3>Your profile</h3>
   <div class="who2"><span class="av big2" id="preview"></span><input id="nameIn" maxlength="16" autocomplete="off" placeholder="Your name" aria-label="Your name"></div>
   <div id="faces"></div>
-  <h3 class="sw-h">Frame</h3><div class="sw" id="frames"></div>
+  <h3 class="sw-h">Frame</h3><div class="sw" id="frames"></div><small>The IM frame unlocks at 1600 Elo.</small>
   <h3 class="sw-h">Name color</h3><div class="sw" id="colors"></div>
   <label class="file">Upload a photo<input type="file" id="photo" accept="image/*" hidden></label>
   <p id="avErr" role="alert" style="color:var(--bad)"></p>
@@ -476,7 +476,7 @@ shown=n;
 const mineK=Object.values(mineOnly(G.marks));$('key').innerHTML=Object.keys(MARK).map(k=>`<span>${badge(k)}<small>${MARK[k][1]}</small><b>${mineK.filter(x=>x===k).length}</b></span>`).join('');
 $('moves').innerHTML=logHTML(G.marks);$('moves').scrollLeft=$('moves').scrollWidth;
 $('capMe').innerHTML=taken(G.me);$('capBot').innerHTML=taken(-G.me);
-putAv($('botAv'),net?net.opAv:botWho().face,-G.me*2);putAv($('meAv'),S.av,G.me*6);named($('meName'),stats.rating,myName()+' · '+stats.rating);dress($('meAv'),$('meName'),S.frame,S.nc);dress($('botAv'),$('botName'),net?net.opFr:'',net?net.opNc:'');$('chat').hidden=!net;
+putAv($('botAv'),net?net.opAv:botWho().face,-G.me*2);putAv($('meAv'),S.av,G.me*6);named($('meName'),stats.rating,myName()+' · '+stats.rating);dress($('meAv'),$('meName'),S.frame,S.nc,stats.rating);dress($('botAv'),$('botName'),net?net.opFr:'',net?net.opNc:'',net?net.opRating:0);$('chat').hidden=!net;
 if(net&&net.ready)named($('botName'),net.opRating,(net.opName||'Friend')+' · '+net.opRating);else $('botName').textContent=net?'Waiting for friend…':botWho().name+' · '+G.elo+(busy&&P.turn!==G.me?' is thinking…':'');
 $('mode').textContent=net?'Party '+net.code:timed()?G.min+' min rated':'Coach (unrated)';
 $('again').textContent=net?(r?'Rematch':'Resign'):'Restart';
@@ -593,6 +593,12 @@ const ring=(fill,line,edge)=>p('M13 13H87V87H13ZM19 19V81H81V19Z',fill,line,1.2)
 const gem=(x,y,r,c,line)=>p(`M${x} ${y-r}L${x+r*.8} ${y}L${x} ${y+r}L${x-r*.8} ${y}Z`,c,line)+p(`M${x} ${y-r*.6}L${x+r*.35} ${y-r*.1}L${x} ${y}L${x-r*.35} ${y-r*.1}Z`,'#fff','none',0);
 const svg=(defs,body)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>${defs}</defs>${body}</svg>`;
 return{
+tech:svg(g('a','#e27bff','#9b1dff','#5a00c8')+g('b','#34343f','#16161d','#08080c'),
+p('M14 14H86V86H14ZM19 19V81H81V19Z','url(#b)','#9b1dff',.8).replace('/>',' fill-rule="evenodd"/>')+
+p('M46 3H97V54L88 63V22L78 12H37Z','url(#b)','#08080c')+p('M58 4H96V42L91 37V14L86 9H63Z','url(#a)','none',0)+
+p('M54 97H3V46L12 37V78L22 88H63Z','url(#b)','#08080c')+p('M42 96H4V58L9 63V86L14 91H37Z','url(#a)','none',0)+
+p('M3 30V14L14 3H30L24 9H17L9 17V24Z','url(#a)','#2a0060')+p('M97 70V86L86 97H70L76 91H83L91 83V76Z','url(#a)','#2a0060')+
+['M33 4H38L33 9H28Z','M41 4H46L41 9H36Z','M67 96H62L67 91H72Z','M59 96H54L59 91H64Z','M91 58L96 54V62L91 66Z','M91 68L96 64V72L91 76Z','M9 42L4 46V38L9 34Z','M9 32L4 36V28L9 24Z'].map(d=>p(d,'url(#a)','none',0)).join('')),
 royal:svg(g('a','#fff3b0','#e9ae32','#8a5610'),ring('url(#a)','#5a3606','#fff0a8')+
 both(p('M13 34C3 30 4 17 13 14C10 8 18 2 26 8C24 12 28 14 34 13C28 18 20 17 18 26C17 30 16 33 13 34Z','url(#a)','#5a3606')+p('M13 64C5 70 4 82 13 88C16 98 30 96 34 88C27 89 20 86 18 78C17 73 16 68 13 64Z','url(#a)','#5a3606')+gem(14,50,7,'#35b86b','#0d4a26'))+
 p('M34 15L36 3L43 9L50 0L57 9L64 3L66 15Z','url(#a)','#5a3606')+gem(50,13,8,'#e23c55','#6a0f1d')+gem(50,87,6,'#35b86b','#0d4a26')),
@@ -614,8 +620,11 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 const COLORS={'':'',red:'#ff6b6b',orange:'#ffa24c',yellow:'#ffd84d',green:'#5fd68a',blue:'#64adff',purple:'#c08bff',pink:'#ff85c8',rainbow:''};
 const tint=(el,v)=>{const id=colorId(v);el.style.color=COLORS[id];el.classList.toggle('rainbow',id==='rainbow')};
 const frameId=v=>FRAMES.includes(v)?v:'',colorId=v=>typeof v==='string'&&Object.hasOwn(COLORS,v)?v:'';
-const dress=(av,name,fr,nc)=>{av.dataset.fr=frameId(fr);tint(name,nc)};
-function styleChoices(){const row=(box,ids,key,label,inner)=>{box.textContent='';for(const id of ids){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label+' '+(id||'default'));b.setAttribute('aria-pressed',(S[key]||'')===id);inner(b,id);b.onclick=()=>{S[key]=id;keep();openProfile2()};box.append(b)}};
+/* some frames are unlocked by rating */
+const UNLOCK={tech:1600};
+const frameFor=(fr,rating)=>{const id=frameId(fr);return rating<(UNLOCK[id]||0)?'':id};
+const dress=(av,name,fr,nc,rating)=>{av.dataset.fr=frameFor(fr,rating);tint(name,nc)};
+function styleChoices(){const row=(box,ids,key,label,inner)=>{box.textContent='';for(const id of ids){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label+' '+(id||'default'));b.setAttribute('aria-pressed',(S[key]||'')===id);inner(b,id);if(key==='frame'&&UNLOCK[id]){const need=UNLOCK[id],t=document.createElement('small');t.className='lock';t.textContent='IM';b.append(t);if(stats.rating<need){b.disabled=true;b.setAttribute('aria-label',`${label} IM, unlocks at ${need} Elo`)}}b.onclick=()=>{S[key]=id;keep();openProfile2()};box.append(b)}};
 row($('frames'),FRAMES,'frame','Frame',(b,id)=>{const i=document.createElement('span');i.className='av';i.dataset.fr=id;b.append(i)});
 row($('colors'),Object.keys(COLORS),'nc','Name color',(b,id)=>{const i=document.createElement('b');i.textContent=id==='rainbow'?'ABC':'A';tint(i,id);b.append(i)})}
 const FACES=['🙂','😎','🐱','🐯','🐼','🦊','🐸','👑'];
@@ -625,12 +634,12 @@ function putAv(el,v,fallback){const sig=validImg(v)?v:'p'+fallback;if(el.dataset
 if(!validImg(v)){el.innerHTML=svg(fallback);return}
 if(v.startsWith('data:')){const i=new Image();i.src=v;i.alt='';el.replaceChildren(i)}else el.textContent=v}
 const myName=()=>cleanName(S.name)||'You';
-function profile(){putAv($('homeAv'),S.av,6);$('homeName').textContent=myName();dress($('homeAv'),$('homeName'),S.frame,S.nc);
+function profile(){putAv($('homeAv'),S.av,6);$('homeName').textContent=myName();dress($('homeAv'),$('homeName'),S.frame,S.nc,stats.rating);
 $('coachFace').innerHTML=coachFace();$('practiceName').textContent='Learn with '+coachName();$('goReview').textContent=$('toReview').textContent='Game review with '+coachName()}
 function openProfile(){$('nameIn').value=cleanName(S.name);$('avErr').textContent='';const box=$('faces');box.innerHTML='';
 for(const f of FACES){const b=document.createElement('button');b.textContent=f;b.setAttribute('aria-pressed',S.av===f);b.onclick=()=>{S.av=f;keep();openProfile2()};box.append(b)}
 openProfile2();if(!$('profile').open)$('profile').showModal()}
-function openProfile2(){styleChoices();putAv($('preview'),S.av,6);$('preview').dataset.fr=frameId(S.frame);$('nameIn').style.color=COLORS[colorId(S.nc)]||'';[...$('faces').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===S.av))}
+function openProfile2(){styleChoices();putAv($('preview'),S.av,6);$('preview').dataset.fr=frameFor(S.frame,stats.rating);$('nameIn').style.color=COLORS[colorId(S.nc)]||'';[...$('faces').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===S.av))}
 let syncT=0;
 function keep(){S.pat=Date.now();if(user)S.puid=user.uid;store('chess2set',S);profile();clearTimeout(syncT);syncT=setTimeout(()=>{if(cloud&&user)saveStats()},1500)}
 function upload(file){squarePhoto(file,[[64,.7],[48,.65],[48,.45],[32,.5],[24,.5]],2400,url=>{S.av=url;$('avErr').textContent='';keep();openProfile2()},()=>$('avErr').textContent='That file could not be used. Try a JPG or PNG photo.')}
@@ -782,7 +791,7 @@ let room=null;
 const roomReady=Promise.resolve(typeof Peer==='function'?PeerRoom:null);
 const codes=list=>list.map(m=>m.f+'.'+m.t+(m.p?'.'+m.p:'')).join(' ');
 function publish(){if(!net||!net.room)return;const sent=G&&net.started?G.moves.slice(0,G.await?-1:undefined):[];
-const p={r:net.role,n:net.n,m:codes(sent),o:net.flag,nm:cleanName(S.name),av:validAv(S.av)?S.av:'',er:stats.rating,fr:frameId(S.frame),nc:colorId(S.nc),ch:net.out};
+const p={r:net.role,n:net.n,m:codes(sent),o:net.flag,nm:cleanName(S.name),av:validAv(S.av)?S.av:'',er:stats.rating,fr:frameFor(S.frame,stats.rating),nc:colorId(S.nc),ch:net.out};
 if(net.started)p.t=[G.clock[1],G.clock[-1]];
 if(net.role==='h')Object.assign(p,{opp:net.opp,c:net.color,min:net.min});
 if(new TextEncoder().encode(JSON.stringify(p)).length>3900)p.av='';
@@ -855,7 +864,7 @@ G.delta=`Rating ${diff>=0?'+':''}${diff} → ${stats.rating}`+(now&&(!before||no
 saveStats();save();showRank();return G.delta}
 const scoreOf=r=>/You win/.test(r)?1:/^Draw/.test(r)?.5:0;
 const named=(el,r,text)=>{const t=titleOf(r);el.textContent=text;if(t){const b=document.createElement('span');b.className='ttl';b.textContent=t[1];el.prepend(b,' ')}};
-function showRank(){const t=titleOf(stats.rating),next=[...TITLES].reverse().find(x=>x[0]>stats.rating);
+function showRank(){if($('homeName').textContent)dress($('homeAv'),$('homeName'),S.frame,S.nc,stats.rating);const t=titleOf(stats.rating),next=[...TITLES].reverse().find(x=>x[0]>stats.rating);
 named($('rank'),stats.rating,`Elo ${stats.rating}`);
 $('rankNext').textContent=`Wins ${stats.w} · Losses ${stats.l} · Draws ${stats.d} · `+(next?`${next[0]-stats.rating} points to ${next[1]}`:'Highest title reached');
 $('who').textContent=user?'Signed in as '+(user.email||user.displayName||'Google user'):'Playing as guest';
@@ -891,7 +900,7 @@ async function openBoard(){$('leadList').textContent='';$('leaders').showModal()
 $('leadMsg').textContent='Loading…';try{const snap=await cloud.collection('players').orderBy('rating','desc').limit(20).get();
 snap.docs.forEach((d,i)=>{const data=d.data(),c=clean(data),li=document.createElement('li'),pos=document.createElement('span'),av=document.createElement('span'),nm=document.createElement('span'),elo=document.createElement('span');
 pos.className='pos';pos.textContent=['🥇','🥈','🥉'][i]||i+1;av.className='av';putAv(av,data.av,6);nm.className='nm';const label=document.createElement('span');nm.append(label);elo.className='elo';elo.textContent=c.rating;
-named(label,c.rating,cleanName(data.name)||'Player');dress(av,label,data.fr,data.nc);if(d.id===user.uid)li.className='mine';li.append(pos,av,nm,elo);$('leadList').append(li)});
+named(label,c.rating,cleanName(data.name)||'Player');dress(av,label,data.fr,data.nc,c.rating);if(d.id===user.uid)li.className='mine';li.append(pos,av,nm,elo);$('leadList').append(li)});
 $('leadMsg').textContent=snap.docs.length?'':'No players yet.'}catch(e){$('leadMsg').textContent='Could not load. The site owner needs to update the Firestore rules.'}}
 let seek=null,qmin=5;
 const partyCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>A[x%32]).join('')};
