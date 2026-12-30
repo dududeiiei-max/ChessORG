@@ -175,6 +175,23 @@ dialog::backdrop{background:rgba(214,220,236,.82)}
 .av{background:#dfe3ee}.sw b{text-shadow:0 0 1px rgba(0,0,0,.35)}
 /* no live shadows on pieces: they made dragging stutter on phones */
 .pc svg{filter:none}
+/* computers: wide screens put the board beside the clock and panels, and the home page in two columns */
+@media (hover:hover){button:not(:disabled),summary,.sq{cursor:pointer}.play:hover,.times button:hover{filter:brightness(.97);transform:translateY(-1px)}}
+@media (min-width:900px) and (min-height:500px){
+#home{max-width:940px}#home .brand{order:-2}
+#tabs{order:-1;position:static;margin:0 0 6px;padding:5px}#tabs button{flex-direction:row;justify-content:center;gap:8px;min-height:42px}#tabs small{font-size:14px}
+#home #tab-play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(5,max-content) 1fr;column-gap:14px;align-items:start}
+#tab-play>*{grid-column:1}#tab-play>.panel,#tab-play>.col{grid-column:2;grid-row:1/-1}
+#home #tab-puzzle,#home #tab-ranks,#home #tab-profile,#announce{width:100%;max-width:620px;margin-inline:auto}
+#game,#review{display:grid;grid-template-columns:auto minmax(320px,390px);justify-content:center;align-items:stretch;gap:8px 18px;max-width:none;height:calc(100cqh - 24px)}
+#game{grid-template-rows:auto minmax(0,1fr)}#review{grid-template-rows:minmax(0,1fr)}
+#game[hidden],#review[hidden]{display:none}
+#game>.boardwrap,#review>.boardwrap{grid-column:1;grid-row:1/-1;align-self:center;width:min(100cqh - 24px,100cqw - 440px)}
+#game>#press{grid-column:2;grid-row:1}
+#game>.side,#review>.side{display:flex;flex-direction:column;gap:6px;grid-column:2;min-height:0;overflow:auto;padding-right:2px}
+#game>.side{grid-row:2}#review>.side{grid-row:1}
+.side>*{width:100%}
+}
 </style>
 
 <style>[hidden]{display:none!important}body{margin:0}</style>
@@ -1032,6 +1049,10 @@ $('pzSolve').onclick=()=>{if(!pz||pz.busy||pz.done)return;const m=pzKey();if(!m)
 $('pzNext').onclick=()=>{const all=[...PUZZLES1.map(fen=>({n:1,fen})),...PUZZLES2.map(fen=>({n:2,fen}))].filter(q=>q.fen!==pz.q.fen);pzLoad(all[Math.random()*all.length|0],false)};
 $('pzClose').onclick=()=>$('puzzle').close();$('puzzle').addEventListener('close',()=>{pz=null;puzzleSub()});
 
+/* computer keyboard: Space presses the clock, arrow keys step through a review */
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
+if(e.code==='Space'&&!$('game').hidden&&G&&G.await){e.preventDefault();$('press').click();return}
+if($('review').hidden)return;const id={ArrowLeft:'rp',ArrowRight:'rn',Home:'r0',End:'rz'}[e.key];if(id){e.preventDefault();$(id).click()}});
 /* ---------- home tabs and install ---------- */
 const TABS=[['play','♞','Play'],['puzzle','🧩','Puzzle'],['ranks','🏆','Ranks'],['profile','👤','Profile']];
 let tab='play';
