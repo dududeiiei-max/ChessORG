@@ -632,7 +632,7 @@ for(const f of FACES){const b=document.createElement('button');b.textContent=f;b
 openProfile2();if(!$('profile').open)$('profile').showModal()}
 function openProfile2(){styleChoices();putAv($('preview'),S.av,6);$('preview').dataset.fr=frameId(S.frame);$('nameIn').style.color=COLORS[colorId(S.nc)]||'';[...$('faces').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===S.av))}
 let syncT=0;
-function keep(){store('chess2set',S);profile();clearTimeout(syncT);syncT=setTimeout(()=>{if(cloud&&user)saveStats()},1500)}
+function keep(){S.pat=Date.now();if(user)S.puid=user.uid;store('chess2set',S);profile();clearTimeout(syncT);syncT=setTimeout(()=>{if(cloud&&user)saveStats()},1500)}
 function upload(file){squarePhoto(file,[[64,.7],[48,.65],[48,.45],[32,.5],[24,.5]],2400,url=>{S.av=url;$('avErr').textContent='';keep();openProfile2()},()=>$('avErr').textContent='That file could not be used. Try a JPG or PNG photo.')}
 
 /* built-in coach and bot characters */
@@ -865,7 +865,7 @@ const authMsg=t=>$('authMsg').textContent=t;
 const isAdmin=()=>!!(user&&cloud&&window.ADMIN_UID&&user.uid===window.ADMIN_UID);
 let unwatch=null;
 function watchMine(u){if(unwatch)unwatch();unwatch=null;const ref=cloud.collection('players').doc(u.uid);if(!ref.onSnapshot)return;
-unwatch=ref.onSnapshot(s=>{if(user!==u||!s.exists)return;const c=clean(s.data());if(c.adm>stats.adm){stats=c;store(statKey(),stats);showRank()}},()=>{})}
+unwatch=ref.onSnapshot(s=>{if(user!==u||!s.exists)return;const c=clean(s.data());if(c.adm>stats.adm){stats=c;store(statKey(),stats);showRank()}if(num(s.data().pat,0,1e15)>(S.pat||0))syncProfile(u,s.data())},()=>{})}
 function playerRow(id,data){const row=document.createElement('div'),info=document.createElement('div'),input=document.createElement('input'),save=document.createElement('button'),reset=document.createElement('button');
 let c=clean(data);const name=cleanName(data.name)||'Player '+id.slice(0,6),show=()=>{info.textContent=`${name} · Elo ${c.rating} · Wins ${c.w} · Losses ${c.l} · Draws ${c.d}`;input.value=c.rating};
 const apply=async change=>{const next={...change,adm:Date.now()};try{await cloud.collection('players').doc(id).update(next);c={...c,...next};show();$('adminMsg').textContent='Saved: '+name}catch(e){$('adminMsg').textContent='Could not save. Check the Firestore rules.'}};
@@ -879,7 +879,14 @@ all.forEach(([id,d])=>$('adminList').append(playerRow(id,d)));$('adminMsg').text
 catch(e){$('adminMsg').textContent='Could not load players. Check the Firestore rules.'}}
 $('adminBtn').onclick=openAdmin;$('adminClose').onclick=()=>$('admin').close();
 /* ---------- leaderboard and quick match (website only) ---------- */
-const profileData=()=>({name:cleanName(S.name)||cleanName(user&&user.displayName)||'Player',fr:frameId(S.frame),nc:colorId(S.nc),av:validImg(S.av)?S.av:''});
+const profileData=()=>({name:cleanName(S.name)||cleanName(user&&user.displayName)||'Player',fr:frameId(S.frame),nc:colorId(S.nc),av:validImg(S.av)?S.av:'',pat:S.pat||0});
+/* the profile follows the Google account: the newest edit wins, and a fresh device never overwrites it */
+function syncProfile(u,data){const mine=!S.puid||S.puid===u.uid,own=cleanName(S.name);
+const custom=mine&&!!(S.av||S.frame||S.nc||(own&&own!==cleanName(u.displayName))),local=mine?S.pat||0:0,cloudAt=data?num(data.pat,0,1e15):0;
+if(data&&(cloudAt>local||(cloudAt===local&&!custom))){S.name=cleanName(data.name)||(mine?own:'');S.av=validImg(data.av)?data.av:'';S.frame=frameId(data.fr);S.nc=colorId(data.nc);S.pat=cloudAt}
+else if(!mine){S.name='';S.av='';S.frame='';S.nc='';S.pat=0}
+else if(custom&&!S.pat)S.pat=Date.now();
+if(!cleanName(S.name))S.name=cleanName(u.displayName);S.puid=u.uid;store('chess2set',S);profile()}
 async function openBoard(){$('leadList').textContent='';$('leaders').showModal();if(!user)return $('leadMsg').textContent='Sign in with Google to see the leaderboard.';
 $('leadMsg').textContent='Loading…';try{const snap=await cloud.collection('players').orderBy('rating','desc').limit(20).get();
 snap.docs.forEach((d,i)=>{const data=d.data(),c=clean(data),li=document.createElement('li'),pos=document.createElement('span'),av=document.createElement('span'),nm=document.createElement('span'),elo=document.createElement('span');
@@ -913,9 +920,8 @@ if(typeof firebase==='undefined'){$('signin').hidden=true;authMsg('Google sign-i
 if(!cfg||!cfg.apiKey){$('signin').onclick=()=>authMsg('Sign-in is not set up yet. The site owner needs to fill in config.js.');return}
 try{firebase.initializeApp(cfg);$('quickMatch').hidden=$('boardBtn').hidden=false;const auth=firebase.auth();cloud=firebase.firestore();
 auth.onAuthStateChanged(async u=>{user=u;loadStats();showRank();if(!u){if(unwatch)unwatch();unwatch=null;$('admin').close();return}
-if(!cleanName(S.name)&&u.displayName){S.name=cleanName(u.displayName);store('chess2set',S);profile()}
 try{const doc=await cloud.collection('players').doc(u.uid).get();if(user!==u)return;
-if(doc.exists){const c=clean(doc.data());if(c.adm>stats.adm||(c.adm===stats.adm&&c.games>=stats.games)){stats=c;store(statKey(),stats)}}saveStats();watchMine(u);authMsg('')}catch(e){authMsg('Could not load your cloud rating. Check your connection.')}showRank()});
+if(doc.exists){const c=clean(doc.data());if(c.adm>stats.adm||(c.adm===stats.adm&&c.games>=stats.games)){stats=c;store(statKey(),stats)}}syncProfile(u,doc.exists?doc.data():null);saveStats();watchMine(u);authMsg('')}catch(e){authMsg('Could not load your cloud rating. Check your connection.')}showRank()});
 $('signin').onclick=()=>{authMsg('');if(user)return auth.signOut();auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>authMsg(e.code==='auth/popup-closed-by-user'?'':e.code==='auth/unauthorized-domain'?'Sign-in failed: add '+location.hostname+' to Authorized domains in Firebase.':'Sign-in failed ('+(e.code||'unknown')+'). Open the site in Chrome or Safari and try again.'))}}
 catch(e){authMsg('Sign-in could not start. Check config.js.')}}
 
