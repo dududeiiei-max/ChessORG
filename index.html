@@ -197,9 +197,14 @@ dialog::backdrop{background:rgba(214,220,236,.82)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);z-index:70;width:max-content;max-width:92vw;padding:10px 14px;border-radius:12px;background:#1f2540;color:#fff;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;animation:screen .3s ease-out}
 #quests,#achs{list-style:none;margin:6px 0 0;padding:0}#quests li{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:6px 0}#quests progress{grid-column:1/-1;width:100%;height:8px;accent-color:var(--accent)}#stars,#achCount{color:var(--accent)}
 #achs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#achs li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 4px;border-radius:10px;background:rgba(47,111,224,.1);font-size:12px}#achs li span{font-size:24px}#achs li.off{background:var(--card2);color:var(--mute)}#achs li.off span{filter:grayscale(1);opacity:.45}#achs small{font-size:10px}
-#crazy{width:min(96vw,460px,calc(100vh - 250px + 120px));padding:10px;max-height:96vh;overflow:auto}#crazy .pzwrap{width:100%;aspect-ratio:1;margin:6px 0}#czBoard{touch-action:none;user-select:none;-webkit-user-select:none}#czMsg{font-weight:700;margin:4px 0;min-height:2.6em}
-#czBoard .sq{position:relative}#czBoard .sq[data-cz=bomb]::after{content:"💣";position:absolute;right:1px;bottom:0;font-size:min(5vw,22px);z-index:3}#czBoard .sq[data-cz=ice]::after{content:"🧊";position:absolute;inset:0;display:grid;place-items:center;font-size:min(8vw,34px);opacity:.75;z-index:3}
-.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}.skills button{display:flex;flex-direction:column;align-items:center;font-size:22px;min-height:56px}.skills small{font-size:11px}.skills button[aria-pressed=true]{border:2px solid var(--accent)}.skills button:disabled{opacity:.4}#czClose{width:100%;margin-top:6px}
+#czBoard{touch-action:none;user-select:none;-webkit-user-select:none}#czBoard .sq{position:relative}#czBoard .sq[data-cz=bomb]::after{content:"💣";position:absolute;right:1px;bottom:0;font-size:min(5vw,22px);z-index:3}#czBoard .sq[data-cz=ice]::after{content:"🧊";position:absolute;inset:0;display:grid;place-items:center;font-size:min(8vw,34px);opacity:.75;z-index:3}
+#czgame{display:flex;flex-direction:column;gap:6px;max-width:460px;margin:0 auto}#czgame[hidden]{display:none}#czgame>*{flex:none}
+.czwrap{align-self:center;width:min(100%,max(300px,100cqh - 300px));aspect-ratio:1;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#czgame .player .who{flex:1;min-width:0}#czgame .player.turn .cztime{background:#1f2540;color:#fff}.cztime{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:8px;background:var(--card2)}.player.turn .who b::after{content:" ●";color:#22a35a}
+#czMoves{white-space:pre;overflow-x:auto;font-size:12px;min-height:26px;padding:4px 8px;background:var(--card2);border-radius:8px}
+#czChat{background:var(--card2);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px}#czLog{height:60px;overflow-y:auto;font-size:13px;overflow-wrap:anywhere}#czgame>*{order:0}#czSay{display:flex;gap:5px}#czInput{flex:1;min-width:0;font:15px var(--font);letter-spacing:0;text-transform:none;text-align:left;padding:0 10px}#czQuick button{font-size:12px;min-height:34px;padding:2px}
+@media (min-width:900px) and (min-height:500px){#czgame{display:grid;grid-template-columns:auto minmax(320px,390px);grid-template-rows:repeat(7,auto) 1fr;justify-content:center;align-content:start;gap:8px 18px;max-width:none}#czgame[hidden]{display:none}#czgame>*{grid-column:2}#czgame>.czwrap{grid-column:1;grid-row:1/-1;width:min(100cqh - 24px,100cqw - 440px);align-self:start}}
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}.skills button{display:flex;flex-direction:column;align-items:center;font-size:22px;min-height:56px}.skills small{font-size:11px}.skills button[aria-pressed=true]{border:2px solid var(--accent)}.skills button:disabled{opacity:.4}
 </style>
 
 <style>[hidden]{display:none!important}body{margin:0}</style>
@@ -226,10 +231,13 @@ dialog::backdrop{background:rgba(214,220,236,.82)}
 <dialog id="match" aria-labelledby="matchTitle"><h3 id="matchTitle">Quick match</h3><p>Pick a time. You will be matched with someone waiting for the same time.</p><div class="seg" id="qmin"></div><small id="matchMsg" role="status"></small><button id="matchGo" class="pri">Find opponent</button><button id="matchClose">Close</button></dialog>
 <dialog id="puzzle" aria-labelledby="pzTitle"><h3 id="pzTitle">Daily puzzle</h3><small id="pzInfo"></small><p id="pzMsg" role="status"></p><div class="pzwrap"><div class="board" id="pzBoard"></div></div>
 <div class="pzrow"><button id="pzHint">Hint</button><button id="pzSolve">Show answer</button><button id="pzNext">Practice more</button><button id="pzClose">Close</button></div></dialog>
-<dialog id="crazy" aria-labelledby="czTitle"><h3 id="czTitle">Crazy chess</h3><p id="czMsg" role="status"></p><div class="pzwrap"><div class="board" id="czBoard"></div></div>
-<div class="skills"><button id="czDouble">⚡<small>Double move</small></button><button id="czBomb">💣<small>Bomb</small></button><button id="czIce">🧊<small>Freeze</small></button></div>
-<small>Each skill works once per game. There is no check: capture the king. A bomb blows up the 3×3 around any piece that lands on it.</small>
-<div class="pzrow"><button id="czMode"></button><button id="czNew">New game</button></div><button id="czClose">Close</button></dialog>
+<dialog id="czSetup"><h3>Crazy chess</h3><p><small>Capture the king to win. Each player gets one Double move, one hidden Bomb and one Freeze.</small></p>
+<div class="seg" id="czVs"></div><div class="seg" id="czMin" style="margin-top:6px"></div>
+<button class="pri" id="czStart" style="width:100%;margin-top:8px">Start game</button>
+<div id="czOnline" hidden><button class="pri" id="czCreate" style="width:100%;margin-top:8px">Create party</button><p style="margin:10px 0 4px">Or join with a party code</p>
+<input id="czCode" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="Party code"><div class="row"><button id="czJoin">Join party</button></div></div>
+<p id="czErr" role="alert" style="color:var(--bad);margin:6px 0 0"></p><button id="czSetupClose" style="width:100%;margin-top:8px">Close</button></dialog>
+<dialog id="czOver"><h3 id="czOverTitle"></h3><p id="czOverText"></p><button class="pri" id="czRematch" style="width:100%">Play again</button><div class="row"><button id="czSee">View board</button><button id="czHome">Home</button></div></dialog>
 <section class="screen" id="home">
   <div class="brand"><span id="logo"></span><div><h1>chess.org</h1><p>Tournament board. Digital clock. A coach beside you.</p></div></div>
   <button class="play" id="me"><span class="av" id="homeAv"></span><span><b id="homeName"></b><span id="rank"></span></span></button>
@@ -293,6 +301,19 @@ dialog::backdrop{background:rgba(214,220,236,.82)}
     <div class="talk" id="coach" aria-live="polite"></div>
     <div class="row" id="tools"><button id="hint">Hint</button><button id="undo">Undo</button><button id="learn2">Lessons</button></div>
   </div>
+</section>
+
+<section class="screen" id="czgame" hidden>
+  <div class="top"><button id="czBack">‹ Home</button><b id="czMode"></b><button id="czAgain"></button></div>
+  <div class="log" id="czMoves" aria-label="Move list"></div>
+  <div class="player" id="czTop"><span class="av"></span><div class="who"><b></b><div class="caps"></div></div><span class="cztime"></span></div>
+  <div class="czwrap"><div class="board" id="czBoard" aria-label="Crazy chess board"></div></div>
+  <div class="player" id="czMe"><span class="av"></span><div class="who"><b></b><div class="caps"></div></div><span class="cztime"></span></div>
+  <div class="skills"><button id="czDouble">⚡<small>Double move</small></button><button id="czBomb">💣<small>Bomb</small></button><button id="czIce">🧊<small>Freeze</small></button></div>
+  <div class="talk" id="czMsg" role="status"></div>
+  <div id="czChat" hidden><div id="czLog" aria-live="polite"></div>
+    <div class="row" id="czQuick"><button>👍</button><button>😂</button><button>Good luck!</button><button>Good game</button></div>
+    <form id="czSay"><input id="czInput" maxlength="80" autocomplete="off" placeholder="Message" aria-label="Chat message"><button class="pri">Send</button></form></div>
 </section>
 
 <section class="screen" id="review" hidden>
@@ -1130,57 +1151,152 @@ for(const[id,text,goal]of todayQuests()){const n=Math.min(m.prog[id]||0,goal),li
 const a=$('achs');a.textContent='';for(const[id,icon,name,how]of ACHS){const li=document.createElement('li');if(!m.got[id])li.className='off';const i=document.createElement('span'),t=document.createElement('b'),s=document.createElement('small');i.textContent=icon;t.textContent=name;s.textContent=how;li.append(i,t,s);a.append(li)}
 $('achCount').textContent=`${ACHS.filter(x=>m.got[x[0]]).length}/${ACHS.length}`}
 
-/* ---------- crazy chess: skills, bombs and no mercy. Capture the king to win ---------- */
-let cz=null,czTwo=false,czFrom=-1;
+/* ---------- crazy chess: skills, bombs and no mercy. Capture the king to win ----------
+   The whole game is one list of actions ("m52.36", "b27" bomb, "i12" freeze, "d" double),
+   so both players of an online game replay the same list. */
+let cz=null,czNet=null,czFrom=-1,czSeq=0;
+const czCfg={vs:'bot',min:0};
 const CZV=[0,1,3,3,5,9,100];
 const czMoves=(Q,side,frozen,noKing)=>pseudo({...Q,turn:side,castle:0,ep:-1}).filter(m=>(!m.p||m.p===5)&&!(frozen&&frozen.side===side&&frozen.s===m.f)&&!(noKing&&Math.abs(Q.b[m.t])===6));
 const around=s=>{const out=[];for(let r=-1;r<=1;r++)for(let c=-1;c<=1;c++){const y=(s>>3)+r,x=(s&7)+c;if(y>=0&&y<8&&x>=0&&x<8)out.push(y*8+x)}return out};
 function czStep(Q,m,bombs){const N=make({...Q,castle:0,ep:-1},m),hit=bombs.find(x=>x.s===m.t);if(hit)for(const i of around(m.t))N.b[i]=0;return{N,hit}}
-function czNew(){cz={P:{...fromFEN(START),castle:0,ep:-1},bombs:[],frozen:null,used:{1:{},'-1':{}},mode:null,extra:0,second:false,sel:-1,targets:[],last:null,over:'',busy:false,plies:0,two:czTwo,cells:makeBoard($('czBoard'),false,czTap)};czSay(czTwo?'White starts.':'You are White. Capture the king to win.');czDraw()}
-const czSay=t=>$('czMsg').textContent=t;
+const czSq=s=>'abcdefgh'[s&7]+(8-(s>>3));
+const czSay=(t,kind)=>{$('czMsg').textContent=t;$('czMsg').className='talk'+(kind?' '+kind:'')};
 const czSide=()=>cz.P.turn;
-function czDraw(){const side=czSide();for(let i=0;i<64;i++){let c='';if(cz.last&&(i===cz.last.f||i===cz.last.t))c+=' last';if(cz.sel===i)c+=' sel';if(cz.targets.some(m=>m.t===i))c+=' to'+(cz.P.b[i]?' cap':'');
-paint(cz.cells,i,cz.P.b[i],c,'');const bomb=cz.bombs.find(x=>x.s===i&&(cz.two||x.owner===1));cz.cells[i].dataset.cz=cz.frozen&&cz.frozen.s===i?'ice':bomb?'bomb':''}
-const mine=!cz.over&&!cz.busy&&(cz.two||side===1),u=cz.used[side];
-for(const[id,k]of[['czDouble','dbl'],['czBomb','bomb'],['czIce','ice']]){$(id).disabled=!mine||!!u[k]||cz.extra>0||!!cz.second;$(id).setAttribute('aria-pressed',cz.mode===k)}
-$('czMode').textContent=czTwo?'2 players on this device':'Playing vs bot'}
-function czWinner(){const w=cz.P.b.includes(6),k=cz.P.b.includes(-6);if(w&&k)return false;cz.over=!w&&!k?'Both kings exploded. Draw!':w?(cz.two?'White wins!':'You win!'):(cz.two?'Black wins!':'The bot wins!');
-czSay(cz.over);mission('crazy');const won=w&&!k;if(won||cz.two&&(w||k)){SFX.win();confetti();if(!cz.two)mission('crazywin')}else SFX.lose();return true}
-function czMove(m){const side=czSide(),cap=!!cz.P.b[m.t],{N,hit}=czStep(cz.P,m,cz.bombs);cz.P=N;cz.last=m;cz.sel=-1;cz.targets=[];cz.mode=null;cz.plies++;
-if(hit){cz.bombs=cz.bombs.filter(x=>x!==hit);SFX.capture();tone([[60,0,.5]],'sawtooth',.35);for(const i of around(m.t))burst(cz.cells[i],[15,35,50],7,1.3);shake($('czBoard'),14);shout($('czBoard'),'BOOM!','#ff5a1f');if(!cz.two&&hit.owner===1)mission('bomber')}
-else if(cap){SFX.capture();burst(cz.cells[m.t],side===1?[45,30,15]:[350,330,0],12);shake($('czBoard'),4)}else SFX.move();
-if(cz.frozen&&cz.frozen.side===side&&!cz.extra)cz.frozen=null;
-if(czWinner())return czDraw();
-cz.second=false;
-if(cz.extra>0){cz.extra--;cz.second=true;cz.P={...cz.P,turn:side};if(czMoves(cz.P,side,cz.frozen,true).length){czSay('Double move: go again (the king is safe this time).');czDraw();if(!cz.two&&side===-1)czLater();return}cz.second=false;cz.P={...cz.P,turn:-side}}
-if(!czMoves(cz.P,cz.P.turn,cz.frozen).length){cz.over='No moves left. Draw!';czSay(cz.over);mission('crazy');return czDraw()}
-czSay(cz.two?(cz.P.turn===1?'White':'Black')+' to move.':cz.P.turn===1?'Your move.':'Bot is thinking…');czDraw();if(!cz.two&&cz.P.turn===-1)czLater()}
-function czLater(){const game=cz;cz.busy=true;czDraw();setTimeout(()=>{if(cz!==game||game.over)return;game.busy=false;czBot()},650)}
-function czBot(){const u=cz.used[-1],noKing=!!cz.second;
+const czSameDevice=()=>cz.vs==='two';
+const czHuman=side=>cz.vs==='two'||side===cz.me;
+const czReady=()=>cz&&!cz.over&&(cz.vs!=='net'||czNet&&czNet.ready);
+const czName=side=>czSameDevice()?(side===1?'White':'Black'):side===cz.me?myName():cz.vs==='bot'?'Crazy Bot':(czNet&&czNet.opName)||'Friend';
+function czGame(vs,me,min){czSeq++;cz={id:czSeq,vs,me,min,P:{...fromFEN(START),castle:0,ep:-1},log:[],notes:[],bombs:[],frozen:null,used:{1:{},'-1':{}},mode:null,extra:0,second:false,sel:-1,targets:[],last:null,over:'',plies:0,
+clock:{1:min*60000,'-1':min*60000},tick:Date.now()};
+if($('czOver').open)$('czOver').close();if($('czSetup').open)$('czSetup').close();$('home').hidden=true;$('czgame').hidden=false;cz.cells=makeBoard($('czBoard'),me===-1,czTap);
+$('czMode').textContent='Crazy · '+(min?min+' min':'no clock');$('czChat').hidden=vs!=='net';$('czAgain').textContent=vs==='net'?'Resign':'Restart';
+czSay(vs==='net'?(me===1?'You are White. Capture the king to win.':'You are Black. White moves first.'):'Capture the king to win.');czDraw()}
+function czCard(el,side){const av=el.querySelector('.av'),name=el.querySelector('.who b'),mine=!czSameDevice()&&side===cz.me;
+if(czSameDevice()||cz.vs==='bot'&&!mine){av.dataset.av='';putAv(av,'',side===1?6:-6);av.dataset.fr='';tint(name,'');name.textContent=czName(side)}
+else if(mine){putAv(av,S.av,side===1?6:-6);dress(av,name,S.frame,S.nc,stats.rating);named(name,stats.rating,myName())}
+else{const n=czNet||{};putAv(av,n.opAv||'',side===1?6:-6);dress(av,name,n.opFr,n.opNc,n.opRating||800);named(name,n.opRating||800,czName(side))}
+const left=cz.P.b.filter(p=>p*side>0).length;el.querySelector('.caps').textContent=`${side===1?'White':'Black'} · ${left} pieces`;
+el.classList.toggle('turn',!cz.over&&czSide()===side);czTime(el,side)}
+function czTime(el,side){const t=el.querySelector('.cztime');t.hidden=!cz.min;t.textContent=fmt(Math.max(0,cz.clock[side]))}
+const czBottom=()=>cz.me;
+function czDraw(){const side=czSide(),king=cz.P.b.indexOf(6*side),danger=!cz.over&&king>=0&&czMoves(cz.P,-side,cz.frozen).some(m=>m.t===king);
+for(let i=0;i<64;i++){let c='';if(cz.last&&(i===cz.last.f||i===cz.last.t))c+=' last';if(cz.sel===i)c+=' sel';if(danger&&i===king)c+=' check';if(cz.targets.some(m=>m.t===i))c+=' to'+(cz.P.b[i]?' cap':'');
+paint(cz.cells,i,cz.P.b[i],c,'');const bomb=cz.bombs.find(x=>x.s===i&&(czSameDevice()||x.owner===cz.me));cz.cells[i].dataset.cz=cz.frozen&&cz.frozen.s===i?'ice':bomb?'bomb':''}
+const who=czSameDevice()?side:cz.me,u=cz.used[who],mine=czReady()&&czHuman(side);
+for(const[id,k]of[['czDouble','dbl'],['czBomb','bomb'],['czIce','ice']]){$(id).disabled=!mine||!!u[k]||cz.extra>0||cz.second;$(id).setAttribute('aria-pressed',cz.mode===k)}
+czCard($('czTop'),-czBottom());czCard($('czMe'),czBottom());
+const box=$('czMoves');box.textContent=cz.notes.join('   ');box.scrollLeft=box.scrollWidth}
+function czEnd(title,text,winner){if(cz.over)return;cz.over=text;cz.sel=-1;cz.targets=[];cz.mode=null;
+const draw=!winner,won=!draw&&(czSameDevice()||winner===cz.me);czDraw();czSay(text,won?'good':'warn');$('czOverTitle').textContent=title;$('czOverText').textContent=text;
+if(cz.plies){mission('crazy');if(won&&!czSameDevice())mission('crazywin')}
+if(draw)SFX.draw();else if(won){SFX.win();confetti()}else SFX.lose();
+const g=cz;setTimeout(()=>{if(cz===g&&!$('czgame').hidden&&!$('czOver').open)$('czOver').showModal()},700)}
+function czWin(side,why){czEnd(czSameDevice()?(side===1?'White wins!':'Black wins!'):side===cz.me?'You win!':'You lose',why,side)}
+/* apply one action for the side to move; false if it is not legal */
+function czAct(a){if(!cz||cz.over||typeof a!=='string')return false;const side=czSide(),k=a[0],u=cz.used[side],tag=side===1?'':'…';
+if(k==='d'){if(u.dbl||cz.extra||cz.second)return false;u.dbl=1;cz.extra=1;shout($('czBoard'),'DOUBLE!','#f59e0b');cz.notes.push('⚡')}
+else if(k==='b'){const s=+a.slice(1);if(u.bomb||cz.extra||cz.second||!(s>=16&&s<48)||cz.P.b[s]||cz.bombs.some(x=>x.s===s))return false;u.bomb=1;cz.bombs.push({s,owner:side});cz.notes.push('💣')}
+else if(k==='i'){const s=+a.slice(1),p=cz.P.b[s];if(u.ice||cz.extra||cz.second||!(p*side<0)||Math.abs(p)===6)return false;u.ice=1;cz.frozen={s,side:-side};SFX.check();burst(cz.cells[s],[195,210],10);cz.notes.push('🧊'+czSq(s))}
+else{const[f,t]=a.slice(1).split('.').map(Number),m=czMoves(cz.P,side,cz.frozen,cz.second).find(x=>x.f===f&&x.t===t);if(!m)return false;
+const cap=!!cz.P.b[t],{N,hit}=czStep(cz.P,m,cz.bombs);cz.P=N;cz.last=m;cz.plies++;cz.notes.push(`${cz.plies}.${tag}${czSq(f)}${cap?'x':'-'}${czSq(t)}${hit?'💥':''}`);
+if(hit){cz.bombs=cz.bombs.filter(x=>x!==hit);SFX.capture();tone([[60,0,.5]],'sawtooth',.35);for(const i of around(t))burst(cz.cells[i],[15,35,50],7,1.3);shake($('czBoard'),14);shout($('czBoard'),'BOOM!','#ff5a1f');if(czHuman(hit.owner)&&!czSameDevice())mission('bomber')}
+else if(cap){SFX.capture();burst(cz.cells[t],side===1?[45,30,15]:[350,330,0],12);shake($('czBoard'),4)}else SFX.move();
+if(cz.frozen&&cz.frozen.side===side&&!cz.extra)cz.frozen=null}
+cz.log.push(a);cz.sel=-1;cz.targets=[];cz.mode=null;
+if(k==='m'){const w=N=>cz.P.b.includes(N);
+if(!w(6)||!w(-6)){if(!w(6)&&!w(-6))czEnd('Draw','Both kings exploded.',0);else czWin(w(6)?1:-1,(w(6)?'Black':'White')+' lost the king.');return true}
+cz.second=false;if(cz.extra>0){cz.extra--;cz.second=true;cz.P={...cz.P,turn:side};if(!czMoves(cz.P,side,cz.frozen,true).length){cz.second=false;cz.P={...cz.P,turn:-side}}}
+if(!cz.second&&!czMoves(cz.P,cz.P.turn,cz.frozen).length){czEnd('Draw','No moves left.',0);return true}}
+if(cz.second)czSay(czHuman(side)?'Double move: go again (the king is safe this time).':czName(side)+' moves again.');
+else if(k==='m')czSay(czSameDevice()?czName(czSide())+' to move.':czSide()===cz.me?'Your move.':cz.vs==='bot'?'Bot is thinking…':'Waiting for '+czName(czSide())+'…');
+else if(czHuman(side))czSay(k==='d'?'Double move: make two moves now.':k==='b'?'Bomb planted. Now make your move.':'Frozen for one turn. Now make your move.');
+else czSay(k==='b'?czName(side)+' hid a bomb somewhere…':k==='i'?czName(side)+' froze one of your pieces!':czName(side)+' uses Double move!','warn');
+czDraw();if(cz.vs==='bot'&&!cz.over&&czSide()!==cz.me)czLater();return true}
+/* an action made on this device */
+function czDo(a){if(!czReady()||!czHuman(czSide()))return;if(czAct(a)){czPublish();if(cz.over&&$('czChat'))czDraw()}}
+function czLater(){const g=cz;clearTimeout(g.timer);g.timer=setTimeout(()=>{if(cz!==g||g.over||$('czgame').hidden||czSide()===g.me)return;czBot()},750)}
+function czBot(){const side=czSide(),u=cz.used[side],noKing=cz.second;
 if(!cz.extra&&!cz.second&&cz.plies>5){const roll=Math.random();
-if(!u.ice&&roll<.2){const t=cz.P.b.map((p,i)=>({p,i})).filter(x=>x.p>1&&x.p<6).sort((a,b)=>b.p-a.p)[0];if(t){u.ice=1;cz.frozen={s:t.i,side:1};SFX.check();shout($('czBoard'),'FROZEN!','#38bdf8')}}
-else if(!u.bomb&&roll<.4){const free=[];for(let i=16;i<48;i++)if(!cz.P.b[i]&&!cz.bombs.some(x=>x.s===i))free.push(i);if(free.length){u.bomb=1;cz.bombs.push({s:free[Math.random()*free.length|0],owner:-1});czSay('The bot hid a bomb…')}}
-else if(!u.dbl&&roll<.5){u.dbl=1;cz.extra=1;shout($('czBoard'),'BOT: DOUBLE!','#f59e0b')}}
+if(!u.ice&&roll<.2){const t=cz.P.b.map((p,i)=>({p:-p*side,i})).filter(x=>x.p>1&&x.p<6).sort((a,b)=>b.p-a.p)[0];if(t&&czAct('i'+t.i))return}
+else if(!u.bomb&&roll<.4){const free=[];for(let i=16;i<48;i++)if(!cz.P.b[i]&&!cz.bombs.some(x=>x.s===i))free.push(i);if(free.length&&czAct('b'+free[Math.random()*free.length|0]))return}
+else if(!u.dbl&&roll<.5){if(czAct('d'))return}}
 /* two-ply material search; the bot only knows about its own bombs */
-const own=cz.bombs.filter(x=>x.owner===-1),score=Q=>Q.b.reduce((s,p)=>s+(p<0?CZV[-p]:p>0?-CZV[p]:0),0);
-let best=null,top=-Infinity;for(const m of czMoves(cz.P,-1,cz.frozen,noKing)){const{N}=czStep(cz.P,m,own);let v=score(N);
-if(!N.b.includes(6))v=1000;else if(!N.b.includes(-6))v=-1000;else if(!cz.extra){for(const r of czMoves(N,1,null)){const after=czStep(N,r,own).N;v=Math.min(v,after.b.includes(-6)?score(after):-1000)}}
-v+=Math.random()*.9+((m.t>>3)-(m.f>>3))*.05;if(v>top){top=v;best=m}}
-if(best)czMove(best);else{cz.over='No moves left. Draw!';czSay(cz.over);czDraw()}}
-function czTap(i){if(!cz||cz.over||cz.busy||(!cz.two&&czSide()!==1))return;const side=czSide(),p=cz.P.b[i];
-if(cz.mode==='bomb'){if(p||i<16||i>=48||cz.bombs.some(x=>x.s===i))return czSay('Put the bomb on an empty square in the middle four rows.');cz.bombs.push({s:i,owner:side});cz.used[side].bomb=1;cz.mode=null;czSay('Bomb planted. Now make your move.');return czDraw()}
-if(cz.mode==='ice'){if(p*side>=0||Math.abs(p)===6)return czSay('Choose an enemy piece (not the king).');cz.frozen={s:i,side:-side};cz.used[side].ice=1;cz.mode=null;SFX.check();burst(cz.cells[i],[195,210],10);czSay('Frozen for one turn. Now make your move.');return czDraw()}
-const m=cz.targets.find(x=>x.t===i);if(m)return czMove(m);
-if(p*side>0){cz.sel=i;cz.targets=czMoves(cz.P,side,cz.frozen,cz.second).filter(x=>x.f===i);if(cz.frozen&&cz.frozen.s===i)czSay('That piece is frozen this turn.')}else{cz.sel=-1;cz.targets=[]}czDraw()}
-function czSkill(k){if(!cz||cz.over||cz.busy||cz.used[czSide()][k]||cz.extra||cz.second)return;cz.sel=-1;cz.targets=[];
-if(k==='dbl'){cz.used[czSide()].dbl=1;cz.extra=1;cz.mode=null;shout($('czBoard'),'DOUBLE!','#f59e0b');czSay('Double move: make two moves now.')}
-else{cz.mode=cz.mode===k?null:k;czSay(cz.mode==='bomb'?'Tap an empty square in the middle rows.':cz.mode==='ice'?'Tap an enemy piece to freeze it.':'Your move.')}czDraw()}
+const own=cz.bombs.filter(x=>x.owner===side),score=Q=>Q.b.reduce((s,p)=>s+(p*side>0?CZV[Math.abs(p)]:p?-CZV[Math.abs(p)]:0),0);
+let best=null,top=-Infinity;for(const m of czMoves(cz.P,side,cz.frozen,noKing)){const{N}=czStep(cz.P,m,own);let v=score(N);
+if(!N.b.includes(-6*side))v=1000;else if(!N.b.includes(6*side))v=-1000;else if(!cz.extra){for(const r of czMoves(N,-side,null)){const after=czStep(N,r,own).N;v=Math.min(v,after.b.includes(6*side)?score(after):-1000)}}
+v+=Math.random()*.9+((m.t>>3)-(m.f>>3))*.05*-side;if(v>top){top=v;best=m}}
+if(best)czAct(`m${best.f}.${best.t}`);else czEnd('Draw','No moves left.',0)}
+function czTap(i){if(!czReady()||!czHuman(czSide()))return;const side=czSide(),p=cz.P.b[i];
+if(cz.mode==='bomb'){if(p||i<16||i>=48||cz.bombs.some(x=>x.s===i))return czSay('Put the bomb on an empty square in the middle four rows.','warn');return czDo('b'+i)}
+if(cz.mode==='ice'){if(p*side>=0||Math.abs(p)===6)return czSay('Choose an enemy piece (not the king).','warn');return czDo('i'+i)}
+const m=cz.targets.find(x=>x.t===i);if(m)return czDo(`m${m.f}.${m.t}`);
+if(p*side>0){cz.sel=i;cz.targets=czMoves(cz.P,side,cz.frozen,cz.second).filter(x=>x.f===i);if(cz.frozen&&cz.frozen.s===i)czSay('That piece is frozen this turn.','warn')}else{cz.sel=-1;cz.targets=[]}czDraw()}
+function czSkill(k){if(!czReady()||!czHuman(czSide())||cz.used[czSide()][k]||cz.extra||cz.second)return;cz.sel=-1;cz.targets=[];
+if(k==='dbl')return czDo('d');cz.mode=cz.mode===k?null:k;czSay(cz.mode==='bomb'?'Tap an empty square in the middle rows.':cz.mode==='ice'?'Tap an enemy piece to freeze it.':'Your move.');czDraw()}
 const czSquare=e=>{const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('#czBoard .sq');return c?cz.cells.indexOf(c):-1};
 $('czBoard').addEventListener('pointerdown',e=>{czFrom=cz&&!cz.mode?czSquare(e):-1});
-$('czBoard').addEventListener('pointerup',e=>{const from=czFrom,to=from<0?-1:czSquare(e);czFrom=-1;if(to<0||to===from||cz.over||cz.busy||cz.P.b[from]*czSide()<=0)return;if(cz.sel!==from)czTap(from);if(cz.targets.some(m=>m.t===to))czTap(to)});
-$('crazyBtn').onclick=()=>{$('crazy').showModal();if(!cz||cz.over)czNew();else czDraw();if(!cz.two&&cz.P.turn===-1&&!cz.busy&&!cz.over)czLater()};
+$('czBoard').addEventListener('pointerup',e=>{const from=czFrom,to=from<0?-1:czSquare(e);czFrom=-1;if(to<0||to===from||!czReady()||cz.P.b[from]*czSide()<=0)return;if(cz.sel!==from)czTap(from);if(cz.targets.some(m=>m.t===to))czTap(to)});
+/* clocks start after the first move; online, each player calls their own flag */
+setInterval(()=>{if(!cz||$('czgame').hidden)return;const now=Date.now(),dt=now-cz.tick;cz.tick=now;if(!cz.min||!cz.plies||!czReady())return;const side=czSide();cz.clock[side]-=dt;
+if(cz.clock[side]<=0){cz.clock[side]=0;if(cz.vs!=='net')czWin(-side,(side===1?'White':'Black')+' ran out of time.');else if(side===cz.me){czNet.flag='time';czWin(-side,'You ran out of time.');czPublish()}}
+czTime($('czTop'),-czBottom());czTime($('czMe'),czBottom())},200);
+/* ---------- online ---------- */
+function czPublish(){const n=czNet;if(!n||!n.room)return;const p={r:n.role,n:n.n,log:cz&&n.started?cz.log.join(' '):'',o:n.flag,nm:cleanName(S.name),av:validAv(S.av)?S.av:'',er:stats.rating,fr:frameFor(S.frame,stats.rating),nc:colorId(S.nc),ch:n.out};
+if(cz&&n.started)p.t=[cz.clock[1],cz.clock[-1]];if(n.role==='h')Object.assign(p,{opp:n.opp,c:n.color,min:n.min});
+if(new TextEncoder().encode(JSON.stringify(p)).length>3900)p.av='';n.room.presence(p).catch(()=>{})}
+function czLine(who,text){const d=document.createElement('div'),b=document.createElement('b');b.textContent=who+': ';tint(b,who==='You'?S.nc:czNet&&czNet.opNc);d.append(b,document.createTextNode(text));$('czLog').append(d);$('czLog').scrollTop=$('czLog').scrollHeight}
+function czSend(text){const n=czNet;text=cleanMsg(text);if(!text||!n)return;const now=Date.now();if(now-(n.sentAt||0)<700)return;n.sentAt=now;n.out=[...n.out,{i:now,t:text}].slice(-3);czLine('You',text);czPublish()}
+function czAbsorb(q){const n=czNet;n.opName=cleanName(q.nm);n.opFr=frameId(q.fr);n.opNc=colorId(q.nc);n.opAv=validAv(q.av)?q.av:'';n.opRating=Math.max(100,num(q.er,800,3500));
+if(Array.isArray(q.ch))for(const m of q.ch.slice(-3)){if(!m||!(m.i>n.lastChat))continue;n.lastChat=m.i;const t=cleanMsg(m.t);if(t&&!muted){czLine(n.opName||'Friend',t);SFX.chat()}}
+if(q.n!==n.n||!cz)return;
+const list=String(q.log||'').split(' ').filter(Boolean),rejoin=!cz.log.length&&list.length>1;
+if(list.length>cz.log.length&&cz.log.join(' ')===list.slice(0,cz.log.length).join(' ')){for(const a of list.slice(cz.log.length)){if(!rejoin&&czSide()===cz.me)break;if(!czAct(a))break}
+if(rejoin&&q.t){cz.clock[1]=+q.t[0]||0;cz.clock[-1]=+q.t[1]||0}}
+if(q.t&&cz.log.length===list.length)cz.clock[-cz.me]=Math.max(0,+q.t[cz.me===1?1:0]||0);
+if(!cz.over&&q.o==='resign')czWin(cz.me,'Your friend resigned.');
+if(!cz.over&&q.o==='time')czWin(cz.me,'Your friend ran out of time.')}
+function czPeers(){const n=czNet;if(!n||!n.room)return;const all=n.room.peers(),self=all.find(p=>p.sameTab);if(!self)return;let other;
+if(n.role==='h'){if(!all.some(p=>p.peer===n.opp)){const g=all.find(p=>!p.sameTab&&p.presence.r==='g');n.opp=g?g.peer:null;if(g)czPublish()}other=all.find(p=>p.peer===n.opp)}
+else{const h=all.find(p=>!p.sameTab&&p.presence.r==='h');
+if(h&&h.presence.opp===self.peer){other=h;const q=h.presence;if(!n.started||q.n>n.n){n.started=true;n.n=num(q.n,0,1e6);n.flag=null;n.seen=null;czGame('net',q.c===1?-1:1,[0,3,5,10].includes(q.min)?q.min:0);n.ready=true;czPublish()}}
+else if(h&&h.presence.opp&&all.some(p=>p.peer===h.presence.opp))czSay('Two players are already in this party.','warn')}
+const was=n.ready;n.ready=!!other&&n.started;if(!n.started)return;
+if(!was&&n.ready&&n.role==='h')czSay(cz.me===1?'Friend connected! You are White. Move first.':'Friend connected! You are Black.','good');
+if(was&&!n.ready&&!cz.over)czSay('Friend disconnected. They can rejoin with the same code.','warn');
+if(other){if(n.role==='h'&&other.presence.again===n.n&&cz.over)return czRematch();if(other!==n.seen){n.seen=other;czAbsorb(other.presence)}}czDraw()}
+function czRematch(){const n=czNet;if(n.role==='h'){n.color=-n.color;n.n++;n.flag=null;n.seen=null;czGame('net',n.color,n.min);n.ready=true;czPublish();czSay('New game. Colors are swapped.','good')}
+else{n.room.presence({again:n.n}).catch(()=>{});czSay('Rematch requested. Waiting for your friend.')}}
+async function czParty(role,code){const err=$('czErr');if(banned){err.textContent='This account is banned from online play.';return}
+if(role==='g'&&!/^[A-Z0-9]{5}$/.test(code)){err.textContent='A party code has 5 letters and numbers.';return}
+if(czNet||czJoining)return;czJoining=true;err.textContent='Connecting…';let r=null;
+try{const room=await roomReady;if(!room)err.textContent='Online play isn’t available in this view.';else r=await room.join('crazy-'+code.toLowerCase(),role)}catch(e){err.textContent='Could not join the party. Check the code and your connection.'}
+czJoining=false;if(!r)return;if(!$('czSetup').open)return r.leave().catch(()=>{});err.textContent='';$('czLog').textContent='';
+czNet={room:r,role,code,n:0,opp:null,flag:null,ready:false,started:false,seen:null,out:[],lastChat:0,color:Math.random()<.5?1:-1,min:czCfg.min};
+if(role==='h'){czNet.started=true;czGame('net',czNet.color,czNet.min);czSay('Party created. Send this code to your friend: '+code,'good')}
+else{czGame('net',-1,0);czSay('Looking for party '+code+'…');const n=czNet;setTimeout(()=>{if(czNet===n&&!n.started)czSay('No party found. Check the code, and that your friend still has it open.','warn')},6000)}
+r.onPeers(czPeers,()=>{if(czNet){czNet.ready=false;czSay('Connection lost. Go home and join again.','warn')}});czPublish();czPeers()}
+let czJoining=false;
+/* leaving a running online game counts as resigning, so ask first */
+let czArm=0;
+function czLeave(){if(!cz)return;const live=czNet&&czNet.ready&&!cz.over&&cz.plies>=2;
+if(live&&Date.now()-czArm>4000){czArm=Date.now();return czSay('Leave the game? Your friend wins. Tap again to confirm.','warn')}
+if(czNet){const r=czNet.room,bye=()=>r.leave().catch(()=>{});if(live){czNet.flag='resign';czPublish();setTimeout(bye,800)}else bye();czNet=null}
+clearTimeout(cz.timer);cz=null;if($('czOver').open)$('czOver').close();$('czgame').hidden=true;$('home').hidden=false;menu()}
+function czResign(){if(!czNet){return czGame(cz.vs,cz.me,cz.min)}if(cz.over)return czRematch();if(!czNet.ready)return;
+if(Date.now()-czArm>4000){czArm=Date.now();return czSay('Resign? Tap Resign again to confirm.','warn')}
+czNet.flag='resign';czWin(-cz.me,'You resigned.');czPublish()}
+function czSetup(){$('czErr').textContent='';for(const[id,key,list]of[['czVs','vs',[['bot','🤖 Bot'],['two','👥 Same phone'],['net','🌐 Friend online']]],['czMin','min',[[0,'No clock'],[3,'3 min'],[5,'5 min'],[10,'10 min']]]]){
+const box=$(id);box.textContent='';for(const[v,label]of list){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',czCfg[key]===v);b.onclick=()=>{czCfg[key]=v;czSetup()};box.append(b)}}
+$('czStart').hidden=czCfg.vs==='net';$('czOnline').hidden=czCfg.vs!=='net';if(!$('czSetup').open)$('czSetup').showModal()}
+$('crazyBtn').onclick=czSetup;$('czStart').onclick=()=>czGame(czCfg.vs,czCfg.vs==='bot'&&S.side===-1?-1:1,czCfg.min);
+$('czStart').addEventListener('click',()=>{if(cz&&cz.vs==='bot'&&cz.me===-1){czSay('Bot is thinking…');czLater()}});
+$('czCreate').onclick=()=>czParty('h',partyCode());$('czJoin').onclick=()=>czParty('g',$('czCode').value.trim().toUpperCase());$('czSetupClose').onclick=()=>$('czSetup').close();
 $('czDouble').onclick=()=>czSkill('dbl');$('czBomb').onclick=()=>czSkill('bomb');$('czIce').onclick=()=>czSkill('ice');
-$('czNew').onclick=czNew;$('czMode').onclick=()=>{czTwo=!czTwo;czNew()};$('czClose').onclick=()=>$('crazy').close();
+$('czBack').onclick=czLeave;$('czHome').onclick=()=>{czArm=Date.now();czLeave()};$('czSee').onclick=()=>$('czOver').close();
+$('czAgain').onclick=czResign;$('czRematch').onclick=()=>{$('czOver').close();czNet?czRematch():(czGame(cz.vs,cz.me,cz.min),cz.vs==='bot'&&cz.me===-1&&czLater())};
+$('czSay').onsubmit=e=>{e.preventDefault();czSend($('czInput').value);$('czInput').value=''};
+$('czQuick').onclick=e=>{const b=e.target.closest('button');if(b)czSend(b.textContent)};
 const fxLabel=()=>$('fxBtn').textContent='Effects: '+(S.fx===false?'Off':'On');
 $('fxBtn').onclick=()=>{S.fx=S.fx===false;store('chess2set',S);fxLabel()};fxLabel();
 
