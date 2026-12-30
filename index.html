@@ -158,17 +158,17 @@ h4{margin:8px 0 4px;font-size:12px;color:var(--mute)}
 #log{height:76px;overflow-y:auto;font-size:13px;overflow-wrap:anywhere}
 #quick button{min-height:32px;font-size:12px;padding:2px}
 #say{display:flex;gap:5px}#say input{flex:1;min-width:0;font:15px var(--font);letter-spacing:0;text-transform:none;text-align:left;padding:0 10px}
-/* white frosted glass: bright see-through surfaces that blur the soft colored light behind them */
+/* white frosted look: see-through surfaces over soft color; no live backdrop blur, which made phones lag */
 :root{--bg:#f4f6fb;--card:#ffffff;--card2:#eef1f7;--fg:#171a24;--mute:#596072;--line:#d5dae6;--accent:#2f6fe0;--onacc:#fff;--bad:#c93426;--good:#1f7a3a;color-scheme:light}
 main{background:radial-gradient(60% 40% at 12% 8%,rgba(125,175,255,.45),transparent 70%),radial-gradient(55% 38% at 92% 30%,rgba(196,160,255,.42),transparent 70%),radial-gradient(65% 42% at 18% 72%,rgba(255,170,205,.36),transparent 70%),radial-gradient(60% 40% at 88% 96%,rgba(140,230,215,.42),transparent 70%),var(--bg)}
-.panel,.play,.times button,.talk,#chat,#key,#tabs,dialog,#admin,#editProfile,#learn{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.95);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+.panel,.play,.times button,.talk,#chat,#key,#tabs,dialog,#admin,#editProfile,#learn{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.95)}
 .panel,.play,.times button,.talk,#chat,#key,#editProfile{box-shadow:0 6px 20px rgba(50,60,100,.12),inset 0 1px 0 #fff}
 .panel button,.seg button{background-color:rgba(255,255,255,.75)}
 .panel button.pri{background-color:var(--accent)}
-#tabs{border-radius:18px;bottom:calc(6px + env(safe-area-inset-bottom,0px));margin-bottom:6px;padding:6px;background:rgba(255,255,255,.6);box-shadow:0 8px 24px rgba(50,60,100,.18)}
+#tabs{border-radius:18px;bottom:calc(6px + env(safe-area-inset-bottom,0px));margin-bottom:6px;padding:6px;background:rgba(255,255,255,.96);box-shadow:0 8px 24px rgba(50,60,100,.18)}
 #tabs button[aria-current=page]{background:rgba(47,111,224,.13)}
-dialog,#admin{background:rgba(255,255,255,.78);color:var(--fg);box-shadow:0 20px 60px rgba(40,50,90,.28)}
-dialog::backdrop{background:rgba(225,230,242,.45);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+dialog,#admin{background:rgba(255,255,255,.97);color:var(--fg);box-shadow:0 20px 60px rgba(40,50,90,.28)}
+dialog::backdrop{background:rgba(214,220,236,.82)}
 .av{background:#dfe3ee}.sw b{text-shadow:0 0 1px rgba(0,0,0,.35)}
 </style>
 
