@@ -161,18 +161,18 @@ details.prow{border-top:1px solid var(--line);padding:6px 0}details.prow summary
 #log{height:76px;overflow-y:auto;font-size:13px;overflow-wrap:anywhere}
 #quick button{min-height:32px;font-size:12px;padding:2px}
 #say{display:flex;gap:5px}#say input{flex:1;min-width:0;font:15px var(--font);letter-spacing:0;text-transform:none;text-align:left;padding:0 10px}
-/* white frosted look: see-through surfaces over soft color; no live backdrop blur, which made phones lag */
-:root{--bg:#f4f6fb;--card:#ffffff;--card2:#eef1f7;--fg:#171a24;--mute:#596072;--line:#d5dae6;--accent:#2f6fe0;--onacc:#fff;--bad:#c93426;--good:#1f7a3a;color-scheme:light}
-main{background:radial-gradient(60% 40% at 12% 8%,rgba(125,175,255,.45),transparent 70%),radial-gradient(55% 38% at 92% 30%,rgba(196,160,255,.42),transparent 70%),radial-gradient(65% 42% at 18% 72%,rgba(255,170,205,.36),transparent 70%),radial-gradient(60% 40% at 88% 96%,rgba(140,230,215,.42),transparent 70%),var(--bg)}
-.panel,.play,.times button,.talk,#chat,#key,#tabs,dialog,#admin,#editProfile,#learn{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.95)}
-.panel,.play,.times button,.talk,#chat,#key,#editProfile{box-shadow:0 6px 20px rgba(50,60,100,.12),inset 0 1px 0 #fff}
-.panel button,.seg button{background-color:rgba(255,255,255,.75)}
+/* dark look: see-through surfaces over deep color; no live backdrop blur, which made phones lag */
+:root{--bg:#0f1117;--card:#1b1f29;--card2:#151922;--fg:#eef0f6;--mute:#9aa2b4;--line:#2e3442;--accent:#5b93f5;--onacc:#fff;--bad:#ff7a6b;--good:#6fd58a;color-scheme:dark}
+main{background:radial-gradient(60% 40% at 12% 8%,rgba(60,110,220,.22),transparent 70%),radial-gradient(55% 38% at 92% 30%,rgba(140,90,220,.18),transparent 70%),radial-gradient(65% 42% at 18% 72%,rgba(200,80,140,.13),transparent 70%),radial-gradient(60% 40% at 88% 96%,rgba(40,170,160,.15),transparent 70%),var(--bg)}
+.panel,.play,.times button,.talk,#chat,#key,#tabs,dialog,#admin,#editProfile,#learn{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11)}
+.panel,.play,.times button,.talk,#chat,#key,#editProfile{box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.panel button,.seg button{background-color:rgba(255,255,255,.06)}
 .panel button.pri{background-color:var(--accent)}
-#tabs{border-radius:18px;bottom:calc(6px + env(safe-area-inset-bottom,0px));margin-bottom:6px;padding:6px;background:rgba(255,255,255,.96);box-shadow:0 8px 24px rgba(50,60,100,.18)}
-#tabs button[aria-current=page]{background:rgba(47,111,224,.13)}
-dialog,#admin{background:rgba(255,255,255,.97);color:var(--fg);box-shadow:0 20px 60px rgba(40,50,90,.28)}
-dialog::backdrop{background:rgba(214,220,236,.82)}
-.av{background:#dfe3ee}.sw b{text-shadow:0 0 1px rgba(0,0,0,.35)}
+#tabs{border-radius:18px;bottom:calc(6px + env(safe-area-inset-bottom,0px));margin-bottom:6px;padding:6px;background:rgba(24,28,38,.97);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#tabs button[aria-current=page]{background:rgba(91,147,245,.22)}
+dialog,#admin{background:rgba(27,31,41,.98);color:var(--fg);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(5,7,12,.75)}
+.av{background:#2a303d}.sw b{text-shadow:0 0 1px rgba(255,255,255,.35)}
 /* no live shadows on pieces: they made dragging stutter on phones */
 .pc svg{filter:none}
 /* computers: wide screens put the board beside the clock and panels, and the home page in two columns */
@@ -194,18 +194,19 @@ dialog::backdrop{background:rgba(214,220,236,.82)}
 }
 .spark{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:60}
 .shout{position:fixed;z-index:61;pointer-events:none;font-weight:900;font-size:40px;letter-spacing:1px;white-space:nowrap;transform:translate(-50%,-50%);text-shadow:0 2px 0 #fff,0 -2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff,0 6px 16px rgba(0,0,0,.35)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);z-index:70;width:max-content;max-width:92vw;padding:10px 14px;border-radius:12px;background:#1f2540;color:#fff;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;animation:screen .3s ease-out}
+.toast{position:fixed;left:50%;transform:translateX(-50%);z-index:70;width:max-content;max-width:92vw;padding:10px 14px;border-radius:12px;background:#2c3448;color:#fff;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);pointer-events:none;animation:screen .3s ease-out}
 #quests,#achs{list-style:none;margin:6px 0 0;padding:0}#quests li{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:6px 0}#quests progress{grid-column:1/-1;width:100%;height:8px;accent-color:var(--accent)}#stars,#achCount{color:var(--accent)}
 #achs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#achs li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 4px;border-radius:10px;background:rgba(47,111,224,.1);font-size:12px}#achs li span{font-size:24px}#achs li.off{background:var(--card2);color:var(--mute)}#achs li.off span{filter:grayscale(1);opacity:.45}#achs small{font-size:10px}
 #czBoard{touch-action:none;user-select:none;-webkit-user-select:none}#czBoard .sq{position:relative}#czBoard .sq[data-cz=bomb]::after{content:"💣";position:absolute;right:1px;bottom:0;font-size:min(5vw,22px);z-index:3}#czBoard .sq[data-cz=ice]::after{content:"🧊";position:absolute;inset:0;display:grid;place-items:center;font-size:min(8vw,34px);opacity:.75;z-index:3}
 #czgame{display:flex;flex-direction:column;gap:6px;max-width:460px;margin:0 auto}#czgame[hidden]{display:none}#czgame>*{flex:none}
 .czwrap{align-self:center;width:min(100%,max(300px,100cqh - 300px));aspect-ratio:1;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-#czgame .player .who{flex:1;min-width:0}#czgame .player.turn .cztime{background:#1f2540;color:#fff}.cztime{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:8px;background:var(--card2)}.player.turn .who b::after{content:" ●";color:#22a35a}
+#czgame .player .who{flex:1;min-width:0}#czgame .player.turn .cztime{background:var(--accent);color:#fff}.cztime{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:8px;background:var(--card2)}.player.turn .who b::after{content:" ●";color:#22a35a}
 #czMoves{white-space:pre;overflow-x:auto;font-size:12px;min-height:26px;padding:4px 8px;background:var(--card2);border-radius:8px}
 #czChat{background:var(--card2);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px}#czLog{height:60px;overflow-y:auto;font-size:13px;overflow-wrap:anywhere}#czgame>*{order:0}#czSay{display:flex;gap:5px}#czInput{flex:1;min-width:0;font:15px var(--font);letter-spacing:0;text-transform:none;text-align:left;padding:0 10px}#czQuick button{font-size:12px;min-height:34px;padding:2px}
 @media (min-width:900px) and (min-height:500px){#czgame{display:grid;grid-template-columns:auto minmax(320px,390px);grid-template-rows:repeat(7,auto) 1fr;justify-content:center;align-content:start;gap:8px 18px;max-width:none}#czgame[hidden]{display:none}#czgame>*{grid-column:2}#czgame>.czwrap{grid-column:1;grid-row:1/-1;width:min(100cqh - 24px,100cqw - 440px);align-self:start}}
 .skills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}.skills button{display:flex;flex-direction:column;align-items:center;font-size:22px;min-height:56px}.skills small{font-size:11px}.skills button[aria-pressed=true]{border:2px solid var(--accent)}.skills button:disabled{opacity:.4}
-#skins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#skins button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:2px solid var(--line);background:#8fae78;color:#10160c;font-weight:700}#skins button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}#skins button>span{display:flex}#skins svg{width:42px;height:42px}
+#skins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#skins button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:2px solid var(--line);background:#8fae78!important;color:#10160c!important;font-weight:700}#skins button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}#skins button>span{display:flex}#skins svg{width:42px;height:42px}
+#skins button *{color:#10160c!important}
 #boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#boards button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:2px solid var(--line)}#boards button[aria-pressed=true]{border-color:var(--accent)}#boards button:disabled,#skins button:disabled{opacity:.55}#boards i,.prize i{width:44px;height:44px;border-radius:6px}
 #boxList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:12px}#boxList .off{color:var(--mute)}
 #floors{display:flex;flex-direction:column;gap:6px}#floors button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px}#floors button small{font-size:11px;opacity:.85}#floors button.boss{border:2px solid #d81e3f}#floors button:disabled{opacity:.5}
@@ -231,9 +232,7 @@ html[data-board=sakura]{--light:#fff0f5;--dark:#d9789f}html[data-board=sakura] .
 body.drama::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;box-shadow:inset 0 0 90px 30px rgba(130,0,25,.75)}
 @keyframes cine{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}@keyframes swirl{to{transform:rotate(360deg)}}@keyframes slam{from{opacity:0;scale:2.2}to{opacity:1;scale:1}}
 /* steady lighting: a lamp from the top left and a soft shadow under every piece */
-.verdict{position:fixed;z-index:54;pointer-events:none;width:0;height:0;animation:verdict 1.3s both}.verdict .bdg{position:absolute;left:-27px;top:-46px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff;border:3px solid #fff;box-shadow:0 0 22px 6px var(--c),0 8px 14px rgba(0,0,0,.45);animation:drop .34s cubic-bezier(.3,1.8,.5,1) both}
-.verdict b{position:absolute;left:0;top:-82px;transform:translateX(-50%);white-space:nowrap;font-size:22px;font-style:italic;font-weight:900;color:#fff;-webkit-text-stroke:5px #14101f;paint-order:stroke fill;text-shadow:0 0 16px var(--c),0 4px 8px rgba(0,0,0,.5);animation:drop .34s cubic-bezier(.3,1.8,.5,1) .08s both}
-@keyframes drop{from{opacity:0;scale:3}to{opacity:1;scale:1}}@keyframes verdict{0%,78%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -16px}}
+@keyframes drop{from{opacity:0;scale:3}to{opacity:1;scale:1}}
 html[data-board=studio]{--light:#f6f6f7;--dark:#a9adb4}html[data-board=studio] .sq{background:var(--light)}html[data-board=studio] .sq.d{background:var(--dark)}
 .board .sq[data-k=brilliant]{background:#2fd6c4!important;z-index:2}.board .sq[data-kf=brilliant]{background:color-mix(in srgb,#2fd6c4 45%,var(--light))!important}
 .board .sq[data-k=great]{background:#6aa8ff!important;z-index:2}.board .sq[data-kf=great]{background:color-mix(in srgb,#6aa8ff 45%,var(--light))!important}
@@ -270,7 +269,7 @@ html[data-board=studio]{--light:#f6f6f7;--dark:#a9adb4}html[data-board=studio] .
 <script src="https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f4f6fb">
+<meta name="theme-color" content="#0f1117">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -689,7 +688,7 @@ $('status').textContent=r||(net&&!net.ready?'Not connected':P.turn===G.me?(inChe
 $('cancel').hidden=!queue.length;$('cancel').textContent=`Cancel premoves (${queue.length})`;
 $('tools').hidden=timed()||!!net;$('toReview').hidden=$('movieBtn2').hidden=!r||!n;
 $('hint').disabled=busy||pending||P.turn!==G.me||!!r;
-$('undo').disabled=!G.moves.some((_,i)=>hist[i].turn===G.me);clocks();checkCinema();checkMarks()}
+$('undo').disabled=!G.moves.some((_,i)=>hist[i].turn===G.me);clocks();checkCinema()}
 
 function tap(s){if(paused||result()||pending||(net&&!net.ready))return;
 if(premoving()){const b=virtualBoard();
@@ -1502,16 +1501,7 @@ function camera(list,board,m,side,fast){const cell=list[m.t];if(!camOn()||!cell|
 /* a short flat zoom toward the move (bullet games stay still, every tap counts) */
 if(!fast&&!document.body.classList.contains('drama'))fly(board,list[m.f],cell,G&&side===G.me);
 const art=cell.querySelector('.pc svg');if(art)art.animate([{transform:'scale(1)'},{transform:'scale(1.18)',offset:.5},{transform:'scale(1)'}],{duration:240})}
-/* the verdict slams onto the board */
 const WORDS={brilliant:['BRILLIANT','#14c2b0'],great:['GREAT MOVE','#4a8ef0'],best:['BEST MOVE','#62c42f'],excellent:['EXCELLENT','#8ac93f'],good:['GOOD','#79a986'],book:['BOOK','#b98a5e'],inaccuracy:['INACCURACY','#f2bc1c'],mistake:['MISTAKE','#f2862b'],miss:['MISS','#e8557f'],blunder:['BLUNDER!','#e0322a']};
-const markSeen=new Set();
-function markShow(i,k){const m=G.moves[i],cell=cells[m.t];if(!camOn()||!cell||!WORDS[k]||G.moves[i+1]?.t===m.t)return;const r=cell.getBoundingClientRect();if(!r.width)return;
-const[word,color]=WORDS[k],d=document.createElement('div');d.className='verdict';d.setAttribute('aria-hidden','true');d.style.cssText=`left:${r.left+r.width/2}px;top:${r.top}px;--c:${color}`;
-d.innerHTML=`${badge(k)}<b>${word}</b>`;const label=d.querySelector('b');(document.querySelector('dialog[open]')||document.body).append(d);
-/* keep the word on screen for squares at the edge (offsetWidth ignores the entrance scale) */
-const half=label.offsetWidth/2+4,x=r.left+r.width/2;label.style.marginLeft=(x<half+6?half+6-x:x>innerWidth-half-6?innerWidth-half-6-x:0)+'px';
-setTimeout(()=>d.remove(),1350);if(k==='blunder'){shake($('board').parentElement,9);burst(cell,[0,10,350],14,1.4)}else if(k==='great'||k==='best')burst(cell,k==='great'?[210,220]:[95,110],8,.9)}
-function checkMarks(){if(!G||$('game').hidden||queue.length)return;const n=G.moves.length;for(let i=Math.max(0,n-2);i<n;i++){const k=G.marks[i],id=G.gid+':'+i+':'+G.moves[i].f+'.'+G.moves[i].t;if(!k||markSeen.has(id))continue;markSeen.add(id);if(k!=='brilliant'||!fxOn())markShow(i,k)}}
 const camLabel=()=>$('camBtn').textContent='Cinematic camera: '+(S.cam===false?'Off':'On');
 $('camBtn').onclick=()=>{S.cam=S.cam===false;store('chess2set',S);camLabel()};
 /* ---------- movie mode: a tilted camera that follows the play ---------- */
