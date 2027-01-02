@@ -1,7 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>chess.org</title>
-<meta name="claude:search" content="chess.org is a chess game for phones with a digital chess clock: bots rated about 400 to 1500 Elo, a coach, game review, a realistic chess clock, premoves, and online party play with a code.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Play chess against bots or a friend, with a coach and a digital clock.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
 <style>
 /* portrait. home: modes then settings. game: player, board, player, clock, coach */
@@ -263,6 +266,9 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}img,sv
 #tabs .tic{width:24px;height:24px;display:block;margin:0 auto}
 #tabs button>span{min-height:26px;display:flex;align-items:center;justify-content:center}
 .board>svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.heroes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}.heroes button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;text-align:center}.heroes button[aria-pressed=true]{border-color:var(--h);box-shadow:inset 0 0 0 2px var(--h)}.heroes small{font-size:11px;line-height:1.3;color:var(--mute)}.hface{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:radial-gradient(circle at 35% 30%,#fff8,var(--h) 45%,#0008)}
+#czHero{grid-column:1/-1;flex-direction:row;font-size:14px;position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px 12px;overflow:hidden}#czHero[hidden]{display:none}#czHero .hface{width:38px;height:38px;font-size:20px;flex:none}#czHero span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}#czHero small{font-size:11px;color:var(--mute)}#czHero .en{font-weight:800;font-variant-numeric:tabular-nums}#czHero i{position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--h);transform-origin:left;transition:transform .3s}#czHero.ready{border-color:var(--h);box-shadow:0 0 0 2px var(--h),0 0 16px var(--h);opacity:1}
+.cine.hero{background:rgba(8,6,18,.82)}.cine.hero .big{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:84px;background:radial-gradient(circle at 35% 30%,#fff9,var(--h) 45%,#000a);box-shadow:0 0 40px var(--h)}
 .pen{display:none}.pen[aria-pressed=true]{background:var(--accent)!important;color:#fff}@media (any-pointer:coarse){.top .pen{display:block;margin-left:auto}}
 .cine::before,.cine .big,.fx3,.drag,.spark{will-change:transform,opacity}
 .aim{position:absolute;left:0;top:0;width:12.5%;height:12.5%;border:3px solid #fff;pointer-events:none;z-index:4}
@@ -277,6 +283,19 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}img,sv
 @keyframes bubble{from{opacity:0;transform:scale(.6)}8%{opacity:1;transform:scale(1)}88%{opacity:1}to{opacity:0}}
 </style>
 
+<style>[hidden]{display:none!important}body{margin:0}</style>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.14.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.14.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1117">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="wl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f7f7f4"/><stop offset="1" stop-color="#d4d4ce"/></linearGradient>
 <linearGradient id="bl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b5855"/><stop offset=".45" stop-color="#3a3835"/><stop offset="1" stop-color="#201f1d"/></linearGradient>
@@ -288,12 +307,12 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}img,sv
 <details id="cfgBox"><summary>⚙️ Game settings</summary>
 <label class="chk"><input type="checkbox" id="cfgTowerOn"> Boss tower</label><label class="chk"><input type="checkbox" id="cfgCrazyOn"> Crazy chess</label><label class="chk"><input type="checkbox" id="cfgBoxOn"> Mystery box</label>
 <div class="cfgn"><label>Box price ★<input type="number" id="cfgCost" min="1" max="999"></label><label>Elo per game<input type="number" id="cfgElo" min="0" max="200"></label><label>Floor reward ★<input type="number" id="cfgWin" min="0" max="99"></label><label>Boss reward ★<input type="number" id="cfgBoss" min="0" max="99"></label></div>
-<div id="cfgFloors"></div><div class="arow"><button id="cfgSave" class="pri">Save settings</button><button id="cfgReset">Defaults</button></div></details>
+<h4>🏅 Rank</h4><div class="cfgn" id="cfgRank"></div><h4>🐉 Tower floors</h4><div id="cfgFloors"></div><div class="arow"><button id="cfgSave" class="pri">Save settings</button><button id="cfgReset">Defaults</button></div></details>
 <h4>Players</h4><input id="findIn" type="search" placeholder="Search by name" aria-label="Search players"><small id="adminMsg" role="status"></small><div id="adminList"></div><button id="adminClose">Close</button></dialog>
 <dialog id="match" aria-labelledby="matchTitle"><h3 id="matchTitle">Quick match</h3><p>Pick a time. You will be matched with someone waiting for the same time.</p><div class="seg" id="qmin"></div><small id="matchMsg" role="status"></small><button id="matchGo" class="pri">Find opponent</button><button id="matchClose">Close</button></dialog>
 <dialog id="puzzle" aria-labelledby="pzTitle"><h3 id="pzTitle">Daily puzzle</h3><small id="pzInfo"></small><p id="pzMsg" role="status"></p><div class="pzwrap"><div class="board" id="pzBoard"></div></div>
 <div class="pzrow"><button id="pzHint">Hint</button><button id="pzSolve">Show answer</button><button id="pzNext">Practice more</button><button id="pzClose">Close</button></div></dialog>
-<dialog id="czSetup"><h3>Crazy chess</h3><p><small>Capture the king to win. Each player gets one Double move, one hidden Bomb and one Freeze.</small></p>
+<dialog id="czSetup"><h3 id="czTitle">Crazy chess</h3><div id="czHeroes" hidden></div><p id="czRules"><small>Capture the king to win. Each player gets one Double move, one hidden Bomb and one Freeze.</small></p>
 <div class="seg" id="czVs"></div><div class="seg" id="czMin" style="margin-top:6px"></div>
 <button class="pri" id="czStart" style="width:100%;margin-top:8px">Start game</button>
 <div id="czOnline" hidden><button class="pri" id="czCreate" style="width:100%;margin-top:8px">Create party</button><p style="margin:10px 0 4px">Or join with a party code</p>
@@ -314,6 +333,7 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}img,sv
     <div class="times" id="times"></div>
     <button class="play" id="quickMatch" hidden><span class="ico" aria-hidden="true">⚡</span><span><b>Quick match</b><small>Find an opponent automatically</small></span></button>
     <button class="play" id="towerBtn"><span class="ico" aria-hidden="true">🐉</span><span><b>Boss tower</b><small>10 floors, 2 bosses, star rewards</small></span></button>
+    <button class="play" id="heroBtn"><span class="ico" aria-hidden="true">🦸</span><span><b>Hero chess</b><small>Pick a hero, charge up, cast skills</small></span></button>
     <button class="play" id="crazyBtn"><span class="ico" aria-hidden="true">🤪</span><span><b>Crazy chess</b><small>Bombs, freeze and double moves</small></span></button>
     <button class="play" id="friend"><span id="friendIcon"></span><span><b>Play a friend online</b><small>Create or join a party with a code</small></span></button>
     <div class="panel">
@@ -385,7 +405,7 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}img,sv
   <div class="player" id="czTop"><span class="av"></span><div class="who"><b></b><div class="caps"></div></div><span class="cztime"></span></div>
   <div class="czwrap"><div class="board" id="czBoard" aria-label="Crazy chess board"></div></div>
   <div class="player" id="czMe"><span class="av"></span><div class="who"><b></b><div class="caps"></div></div><span class="cztime"></span></div>
-  <div class="skills"><button id="czDouble">⚡<small>Double move</small></button><button id="czBomb">💣<small>Bomb</small></button><button id="czIce">🧊<small>Freeze</small></button></div>
+  <div class="skills"><button id="czHero" hidden></button><button id="czDouble">⚡<small>Double move</small></button><button id="czBomb">💣<small>Bomb</small></button><button id="czIce">🧊<small>Freeze</small></button></div>
   <div class="talk" id="czMsg" role="status"></div>
   <div id="czChat" hidden><div id="czLog" aria-live="polite"></div>
     <div class="row" id="czQuick"><button>👍</button><button>😂</button><button>Good luck!</button><button>Good game</button></div>
@@ -408,7 +428,7 @@ body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}img,sv
 <dialog id="rankUp" aria-label="Rank up"></dialog>
 <dialog id="promo"><h3>Promote pawn to</h3><div class="row" id="promoOpts"></div></dialog>
 <dialog id="party"><h3>Play a friend</h3>
-  <p>Your friend needs to open this same page, signed in to Claude, after you give them access from the Share menu.</p>
+  <p>Your friend opens this same website and enters your code.</p>
   <div class="seg" id="pmin"></div>
   <button class="pri" id="create" style="width:100%;margin-top:8px">Create party</button>
   <p style="margin:10px 0 4px">Or join with a party code</p>
@@ -583,7 +603,7 @@ try{const w=new Worker(URL.createObjectURL(new Blob([$('engine').textContent],{t
 w.onmessage=e=>{const f=w8.get(e.data.id);w8.delete(e.data.id);f&&f.res(e.data.out)};
 w.onerror=()=>{workers[name]=null;w8.forEach(f=>f.local());w8.clear()};return workers[name]=w}catch(e){return workers[name]=null}}
 function ask(data){const id=++job,w=getWorker(data.type==='analyze'?'coach':'bot');return new Promise(res=>{const local=()=>setTimeout(()=>res(handle(data)),30);
-if(!w)return local();w.waiting.set(id,{res,local});w.postMessage(Object.assign({id},data))})}
+if(!w)return local();w.waiting.set(id,{res,local});const post=()=>w.postMessage(Object.assign({id},data)),d=landAt-performance.now();d>0?setTimeout(post,d):post()})}
 
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -675,9 +695,13 @@ const look=p+'|'+(S.skin||'');if(pc.dataset.p!==look){pc.dataset.p=look;pc.inner
 const c='sq'+(((s>>3)+(s&7))%2?' d':'')+cls;if(el.className!==c)el.className=c;
 let e=el.querySelector('.bdg');if((e?e.dataset.k:'')!==(mark||'')){if(e)e.remove();if(mark){el.insertAdjacentHTML('beforeend',badge(mark));el.lastChild.dataset.k=mark}}
 el.setAttribute('aria-label',sqn(s)+(p?' '+(p>0?'white ':'black ')+NAME[Math.abs(p)]:''))}
-function slide(f,t){const a=cells[f],b=cells[t],pc=b.querySelector('.pc');
-const sx=a.offsetLeft-b.offsetLeft,sy=a.offsetTop-b.offsetTop;if(dropping)return;
-if(pc.animate)pc.animate([{transform:`translate(${sx}px,${sy}px)`},{transform:'none'}],{duration:180,easing:'cubic-bezier(.25,.8,.3,1)'})}
+/* a move is ONE animation on ONE layer (glide + lift); sparks, shaking and thinking wait until the piece lands */
+let landAt=0;const moveMs=()=>G&&G.min===1?170:260;
+function slide(f,t){const a=cells[f],b=cells[t],pc=b.querySelector('.pc');if(!pc.animate)return;
+const sx=a.offsetLeft-b.offsetLeft,sy=a.offsetTop-b.offsetTop,up=G.min===1?1.12:1.3,lift=b.offsetHeight*.12;
+pc.style.zIndex=6;const done=()=>{pc.style.zIndex=''};
+const go=pc.animate(dropping?[{transform:`scale(${up})`},{transform:'scale(1)'}]:[{transform:`translate(${sx}px,${sy}px) scale(1)`},{transform:`translate(${sx/2}px,${sy/2-lift}px) scale(${up})`},{transform:'translate(0px,0px) scale(1)'}],{duration:moveMs(),easing:'cubic-bezier(.3,.1,.25,1)'});
+go.onfinish=go.oncancel=done}
 const setHTML=(el,html)=>{if(el._html!==html){el._html=html;el.innerHTML=html}};
 function draw(){if(orient!==G.me||!cells.length){cells=makeBoard($('board'),G.me!==1,tap);orient=G.me;shown=G.moves.length}
 const n=G.moves.length,last=G.moves[n-1],chk=inCheck(P)?kingSq(P,P.turn):-1,b=queue.length?virtualBoard():P.b,fresh=n===shown+1,r=result();
@@ -717,7 +741,7 @@ if(busy||G.await||P.turn!==G.me)return;
 const ms=targets.filter(m=>m.t===s);
 if(ms.length){if(ms.length>1){$('promoOpts').innerHTML='';for(const m of ms){const b=document.createElement('button');b.innerHTML=svg(m.p*G.me);b.style.height='56px';b.setAttribute('aria-label',NAME[m.p]);b.onclick=()=>{$('promo').close();play(m)};$('promoOpts').append(b)}$('promo').showModal()}else play(ms[0]);return}
 if(P.b[s]*G.me>0){sel=s;targets=legal(P).filter(m=>m.f===s)}else{sel=null;targets=[]}draw()}
-function apply(m){moveSound(P,m);gameMoved(P,m);pawnMoment(P,m);G.moves.push(m);P=make(P,m);hist.push(P);sel=null;targets=[];hintM=null;save();const i=G.moves.length-1;if(net||hist[i].turn!==G.me)grade(i)}
+function apply(m){landAt=performance.now()+moveMs();moveSound(P,m);gameMoved(P,m);pawnMoment(P,m);G.moves.push(m);P=make(P,m);hist.push(P);sel=null;targets=[];hintM=null;save();const i=G.moves.length-1;if(net||hist[i].turn!==G.me)grade(i)}
 async function grade(i){const g=gen,m=G.moves[i],before=hist[i],game=G;
 await new Promise(r=>setTimeout(r,480));
 const a=await ask({type:'analyze',pos:before,move:m,ms:600});if(g!==gen||G!==game||G.moves[i]!==m)return;
@@ -1024,7 +1048,7 @@ const mineOnly=marks=>Object.fromEntries(Object.entries(marks).filter(([i])=>his
 function summary(){$('summary').innerHTML=summaryHTML(mineOnly(G.marks))}
 function end(){const r=result();queue=[];const delta=settle(scoreOf(r));draw();summary();coach(r,'Open the game review to see where it turned.',r.includes('win')?'good':'');
 $('overTitle').textContent=r;$('overText').textContent=`${net?'Friend game':botWho().name+' · '+G.elo} · ${timed()?G.min+' min':'No clock'} · ${Math.ceil(G.moves.length/2)} moves`+(delta?' · '+delta:isRated()?'':' · Unrated');
-const rm=delta&&G.rankNow,res=$('rankRes');res.hidden=!rm;if(rm)res.innerHTML=`${emblem(rm.t)}<span><b>${TIERS[rm.t][0]} ${rm.gain>0?'+'+rm.gain+' ★':rm.gain<0?'−1 ★':''}</b>${pips(rm.p)}</span>`;
+const rm=delta&&G.rankNow,res=$('rankRes');res.hidden=!rm;if(rm)res.innerHTML=`${emblem(rm.t)}<span><b>${TIERS[rm.t][0]} ${rm.gain>0?'+'+rm.gain+' ★':rm.gain<0?'−'+-rm.gain+' ★':''}</b>${pips(rm.p)}</span>`;
 hush();$('overQuote').textContent=net?'':`${botWho().name}: “${line(/You win/.test(r)?'gg':/^Draw/.test(r)?'draw':'win')}”`;
 towerResult(!net&&/You win/.test(r));$('goReview').hidden=!G.moves.length;if(!$('over').open)$('over').showModal();celebrate(r,delta);if(rm&&rm.up){G.rankNow=null;setTimeout(()=>rankUp(rm),900)}}
 async function hint(){const g=gen;busy=true;draw();coach(coachName()+' is thinking…','');
@@ -1073,8 +1097,36 @@ const rgo=i=>{if(!rv.data)return;rv.i=Math.max(0,Math.min(G.moves.length,i));rsh
 function closeReview(){rv.token++;$('review').hidden=true;$('game').hidden=false;draw()}
 
 /* ---------- online party ---------- */
+/* online play for a self-hosted site: players connect directly (PeerJS); the party creator relays presence */
+const PeerRoom={join(name,role){return new Promise((resolve,reject)=>{
+const hostId='chessorg-'+name,peer=role==='h'?new Peer(hostId):new Peer(),conns=new Map(),others=new Map(),seen=new Map(),cbs=[];
+let mine={},self={peer:'',sameTab:true,presence:mine},timer,ready=false,closed=false;
+const fire=()=>setTimeout(()=>{if(!closed)cbs.forEach(f=>f())});
+const send=(c,d)=>{if(c.open)c.send(d)};
+const relay=(d,skip)=>conns.forEach((c,id)=>{if(id!==skip)send(c,d)});
+const set=(id,presence)=>{others.set(id,{peer:id,sameTab:false,presence});fire()};
+function drop(id){const c=conns.get(id);if(!c)return;conns.delete(id);seen.delete(id);if(role==='h'){others.delete(id);relay({id,gone:1})}else others.clear();c.close();fire()}
+function wire(c,done){c.on('open',()=>{conns.set(c.peer,c);seen.set(c.peer,Date.now());send(c,{id:self.peer,p:mine});
+if(role==='h')others.forEach(o=>send(c,{id:o.peer,p:o.presence}));done&&done()});
+c.on('data',d=>{seen.set(c.peer,Date.now());if(!d||d.ping)return;
+if(d.gone){others.delete(d.id);return fire()}
+const id=role==='h'?c.peer:String(d.id);if(d.p&&typeof d.p==='object'){set(id,d.p);if(role==='h')relay({id,p:d.p},c.peer)}});
+c.on('close',()=>drop(c.peer));c.on('error',()=>drop(c.peer))}
+const api={peers:()=>[self,...others.values()],onPeers(f){cbs.push(f);fire()},
+presence(p){mine=Object.assign({},mine,p);self={peer:self.peer,sameTab:true,presence:mine};
+if(role==='h')relay({id:self.peer,p:mine});else conns.forEach(c=>send(c,{p:mine}));fire();return Promise.resolve()},
+leave(){closed=true;clearInterval(timer);removeEventListener('pagehide',api.leave);peer.destroy();return Promise.resolve()}};
+const fail=()=>{if(!ready){clearTimeout(limit);api.leave();reject(new Error('join failed'))}};
+const ok=()=>{if(ready)return;ready=true;clearTimeout(limit);
+timer=setInterval(()=>{const now=Date.now();conns.forEach((c,id)=>{send(c,{ping:1});if(now-seen.get(id)>15000)drop(id)})},2000);
+addEventListener('pagehide',api.leave);resolve(api)};
+const limit=setTimeout(fail,15000);
+peer.on('open',id=>{self={peer:id,sameTab:true,presence:mine};if(role==='h')ok();else wire(peer.connect(hostId,{reliable:true}),ok)});
+if(role==='h')peer.on('connection',c=>wire(c));
+peer.on('error',fail);
+peer.on('disconnected',()=>{if(!closed&&!peer.destroyed)peer.reconnect()})})}};
 let room=null;
-const roomReady=typeof claude!=='undefined'&&claude.use?claude.use('room').catch(()=>null):Promise.resolve(null);
+const roomReady=Promise.resolve(typeof Peer==='function'?PeerRoom:null);
 const codes=list=>list.map(m=>m.f+'.'+m.t+(m.p?'.'+m.p:'')).join(' ');
 function publish(){if(!net||!net.room)return;const sent=G&&net.started?G.moves.slice(0,G.await?-1:undefined):[];
 const p={r:net.role,n:net.n,m:codes(sent),o:net.flag,nm:cleanName(S.name),av:validAv(S.av)?S.av:'',er:stats.rating,fr:frameFor(S.frame,stats.rating),nc:colorId(S.nc),ch:net.out};
@@ -1118,8 +1170,8 @@ function rematch(){if(net.role==='h'){net.color=-net.color;net.ended=false;netGa
 else{net.room.presence({again:net.n}).catch(()=>{});coach('Rematch requested','Waiting for your friend.')}}
 async function party(role,code,min){if(banned){$('perr').textContent='This account is banned from online play.';return}$('perr').textContent='Connecting…';
 room=await roomReady;
-if(!room){$('perr').textContent='Online play isn’t available in this view. Open the published page on claude.ai, signed in.';return}
-let r;try{r=await room.join('party-'+code.toLowerCase())}catch(e){$('perr').textContent='Could not join the party. Check that you have access to this page, then try again.';return}
+if(!room){$('perr').textContent='Online play could not load. Check your internet connection and reload.';return}
+let r;try{r=await room.join('party-'+code.toLowerCase(),role)}catch(e){$('perr').textContent='Could not connect. Check the code, and try another network (Wi-Fi or mobile data).';return}
 $('party').close();$('perr').textContent='';$('log').textContent='';
 net={out:[],lastChat:0,opRating:800,room:r,role,code,n:0,opp:null,flag:null,ready:false,started:false,ended:false,seen:null};
 if(role==='h'){net.min=min||S.pmin;net.color=(!min&&S.side)||(Math.random()<.5?1:-1);netGame(net.color,net.min,0);coach('Party created',`Send this code to your friend: <span class="code">${code}</span>`)}
@@ -1160,7 +1212,7 @@ const authMsg=t=>$('authMsg').textContent=t;
 const isAdmin=()=>!!(user&&cloud&&window.ADMIN_UID&&user.uid===window.ADMIN_UID);
 let unwatch=null;
 function watchMine(u){if(unwatch)unwatch();unwatch=null;const ref=cloud.collection('players').doc(u.uid);if(!ref.onSnapshot)return;
-unwatch=ref.onSnapshot(s=>{if(user!==u||!s.exists)return;const c=clean(s.data());if(c.adm>stats.adm){stats=c;store(statKey(),stats);showRank()}if(num(s.data().pat,0,1e15)>(S.pat||0))syncProfile(u,s.data())},()=>{})}
+unwatch=ref.onSnapshot(s=>{if(user!==u||!s.exists)return;const c=clean(s.data()),r=s.data().ms?.r;if(r&&r.a>missions().rk.a){const m=missions();m.rk=cleanRank(r);store(missionKey(),m);showRankCard()}if(c.adm>stats.adm){stats=c;store(statKey(),stats);showRank()}if(num(s.data().pat,0,1e15)>(S.pat||0))syncProfile(u,s.data())},()=>{})}
 function playerRow(id,data,isOut){const el=(t,p)=>Object.assign(document.createElement(t),p||{});
 let c=clean(data),name=cleanName(data.name)||'Player '+id.slice(0,6),out=isOut;
 const row=el('details',{className:'prow'}),head=el('summary'),info=el('small'),nameIn=el('input',{maxLength:16}),saveName=el('button',{textContent:'Save name'}),
@@ -1177,7 +1229,13 @@ confirmTap(ban,()=>out?'Unban':'Ban from online play',async()=>{if(id===user.uid
 try{const ref=cloud.collection('bans').doc(id);if(out)await ref.delete();else await ref.set({at:Date.now()});out=!out;show();say((out?'Banned: ':'Unbanned: ')+name)}catch(e){fail()}});
 const starIn=el('input',{type:'number',min:1,max:999,placeholder:'★'}),give=el('button',{textContent:'Give ★'});starIn.setAttribute('aria-label','Stars for '+name);
 confirmTap(give,()=>'Give ★',async()=>{const v=Math.round(Number(starIn.value));if(!(v>=1&&v<=999))return say('Stars must be from 1 to 999.');try{await giveStars(id,v);starIn.value='';say(`Sent ${v} ★ to ${name}`)}catch(e){fail()}});
-row.append(head,info,line(nameIn,saveName),line(eloIn,saveElo),line(starIn,give),line(reset,ban));show();return row}
+const tierSel=el('select'),pipIn=el('input',{type:'number',min:0,max:999}),saveRank=el('button',{textContent:'Save rank'});
+tierSel.setAttribute('aria-label','Rank for '+name);pipIn.setAttribute('aria-label','Rank stars for '+name);TIERS.forEach((t,i)=>tierSel.add(new Option(t[0],i)));
+let ms=data.ms&&typeof data.ms==='object'?data.ms:{};const fillRank=()=>{const p=cleanRank(ms.r).p,t=tierOf(p);tierSel.value=t;pipIn.value=p-t*RK.per};fillRank();
+saveRank.onclick=async()=>{const t=+tierSel.value,n=Math.round(Number(pipIn.value));if(pipIn.value===''||!(n>=0&&n<=999))return say('Rank stars must be from 0 to 999.');if(t<6&&n>=RK.per)return say(`${TIERS[t][0]} holds 0 to ${RK.per-1} stars.`);
+const now=Date.now(),old=cleanRank(ms.r),next={...ms,r:{...old,p:t*RK.per+n,b:Math.max(old.b,t),a:now}};
+try{await cloud.collection('players').doc(id).update({ms:next,adm:now});ms=next;fillRank();say(`Saved rank: ${name} is ${TIERS[t][0]}`)}catch(e){fail()}};
+row.append(head,info,line(tierSel,pipIn,saveRank),line(nameIn,saveName),line(eloIn,saveElo),line(starIn,give),line(reset,ban));show();return row}
 const bannedIds=async()=>{try{return new Set((await cloud.collection('bans').get()).docs.map(d=>d.id))}catch(e){return new Set()}};
 async function openAdmin(){if(!isAdmin())return;$('adminList').textContent='';$('adminStats').textContent='';$('findIn').value='';$('annIn').value=$('annText').textContent;$('adminMsg').textContent='Loading…';$('admin').showModal();fillCfg(CFG);
 try{const[snap,out]=await Promise.all([cloud.collection('players').get(),bannedIds()]);const all=snap.docs.map(d=>[d.id,d.data()]).sort((a,b)=>clean(b[1]).rating-clean(a[1]).rating);
@@ -1293,10 +1351,11 @@ let combo=0;
 /* called for every move of a real game, with the position before it */
 function gameMoved(before,m){const N=make(before,m),mine=before.turn===G.me,cap=!!(before.b[m.t]||m.ep),chk=inCheck(N),mate=chk&&!legal(N).length;
 if(chk&&!mate)say(mine?'checked':'check');else if(cap&&!mate)say(mine?'lose':'take');
-if(cap){burst(cells[m.t],mine?[45,30,15]:[350,330,0],12);shake($('board'),3)}
-if(mine){combo=cap?combo+1:0;if(combo>=2&&!chk)shout($('board'),'COMBO ×'+combo,'#ff8a00');
+const landed=f=>setTimeout(f,moveMs());
+if(cap)landed(()=>{burst(cells[m.t],mine?[45,30,15]:[350,330,0],12);shake($('board'),3)});
+if(mine){combo=cap?combo+1:0;const n=combo;if(n>=2&&!chk)landed(()=>shout($('board'),'COMBO ×'+n,'#ff8a00'));
 if(cap)mission('cap');if(chk)mission('check');if(m.cas)mission('castle');if(m.p)mission('promo');if(combo===3)mission('combo')}
-if(chk){shake($('board'),mate?12:7);shout($('board'),mate?'CHECKMATE!':'CHECK!',mate?'#e11d48':'#f59e0b');if(mate)burst(cells[kingSq(N,N.turn)],[0,45,200,290],26,2.4)}}
+if(chk)landed(()=>{shake($('board'),mate?12:7);shout($('board'),mate?'CHECKMATE!':'CHECK!',mate?'#e11d48':'#f59e0b');if(mate)burst(cells[kingSq(N,N.turn)],[0,45,200,290],26,2.4)})}
 
 /* ---------- daily missions and achievements ---------- */
 const QUESTS=[['win','Win a game',1],['cap','Capture 10 pieces',10],['check','Give check 3 times',3],['puzzle','Solve the daily puzzle',1],['crazy','Play a Crazy chess game',1],['castle','Castle twice',2]];
@@ -1325,9 +1384,10 @@ $('achCount').textContent=`${ACHS.filter(x=>m.got[x[0]]).length}/${ACHS.length}`
    The whole game is one list of actions ("m52.36", "b27" bomb, "i12" freeze, "d" double),
    so both players of an online game replay the same list. */
 let cz=null,czNet=null,czFrom=-1,czSeq=0;
-const czCfg={vs:'bot',min:0};
+const czCfg={vs:'bot',min:0,mode:'crazy',hero:'nova',hero2:'blaze'};
 const CZV=[0,1,3,3,5,9,100];
-const czMoves=(Q,side,frozen,noKing)=>pseudo({...Q,turn:side,castle:0,ep:-1}).filter(m=>(!m.p||m.p===5)&&!(frozen&&frozen.side===side&&frozen.s===m.f)&&!(noKing&&Math.abs(Q.b[m.t])===6));
+const isIce=(f,s)=>!!f&&(f.s===s||!!f.list&&f.list.includes(s));
+const czMoves=(Q,side,frozen,noKing)=>pseudo({...Q,turn:side,castle:0,ep:-1}).filter(m=>(!m.p||m.p===5)&&!(frozen&&frozen.side===side&&isIce(frozen,m.f))&&!(noKing&&Math.abs(Q.b[m.t])===6));
 const around=s=>{const out=[];for(let r=-1;r<=1;r++)for(let c=-1;c<=1;c++){const y=(s>>3)+r,x=(s&7)+c;if(y>=0&&y<8&&x>=0&&x<8)out.push(y*8+x)}return out};
 function czStep(Q,m,bombs){const N=make({...Q,castle:0,ep:-1},m),hit=bombs.find(x=>x.s===m.t);if(hit)for(const i of around(m.t))N.b[i]=0;return{N,hit}}
 const czSq=s=>'abcdefgh'[s&7]+(8-(s>>3));
@@ -1337,24 +1397,52 @@ const czSameDevice=()=>cz.vs==='two';
 const czHuman=side=>cz.vs==='two'||side===cz.me;
 const czReady=()=>cz&&!cz.over&&(cz.vs!=='net'||czNet&&czNet.ready);
 const czName=side=>czSameDevice()?(side===1?'White':'Black'):side===cz.me?myName():cz.vs==='bot'?'Crazy Bot':(czNet&&czNet.opName)||'Friend';
-function czGame(vs,me,min){czSeq++;cz={id:czSeq,vs,me,min,P:{...fromFEN(START),castle:0,ep:-1},log:[],notes:[],bombs:[],frozen:null,used:{1:{},'-1':{}},mode:null,extra:0,second:false,sel:-1,targets:[],last:null,over:'',plies:0,
+/* ---------- hero chess: capture to charge, then break the rules ---------- */
+const HEROES={nova:{name:'Nova',icon:'🔮',hue:'#a259ff',skill:'Blink',cost:5,k:'x',info:'Teleport your piece to any empty square',tip:'Tap your piece, then where to teleport.',say:'Now you see me.'},
+yuki:{name:'Yuki',icon:'❄️',hue:'#35b8ff',skill:'Blizzard',cost:6,k:'z',info:'Freeze a 3×3 area, then still move',tip:'Tap the middle of the area to freeze.',say:'Stay right there.'},
+mortis:{name:'Mortis',icon:'💀',hue:'#3ecf7a',skill:'Raise dead',cost:6,k:'r',info:'Bring back your best lost piece (not the queen)',tip:'Tap a glowing square in your back two rows.',say:'Rise.'},
+blaze:{name:'Blaze',icon:'🔥',hue:'#ff7a2f',skill:'Wild leap',cost:4,k:'j',info:'Any piece jumps and captures like a knight',tip:'Tap your piece, then an L-shaped jump.',say:'Catch me if you can!'}};
+const HKIND=Object.fromEntries(Object.entries(HEROES).map(([id,h])=>[h.k,id])),heroId=v=>HEROES[v]?v:'';
+const face=h=>`<span class="hface" style="--h:${h.hue}">${h.icon}</span>`;
+const isHero=()=>cz&&cz.mode3==='hero';
+/* the piece Mortis would bring back: rook, bishop, knight, then pawn */
+const lostPiece=(Q,side)=>[[4,2],[3,2],[2,2],[1,8]].find(([t,n])=>Q.b.filter(p=>p===t*side).length<n)?.[0]||0;
+const endRow=s=>s<8||s>=56;
+/* every way a hero can use their skill from this position */
+function heroMoves(Q,side,id,frozen){const out=[],mine=i=>Q.b[i]*side>0&&Math.abs(Q.b[i])!==6&&!(frozen&&frozen.side===side&&isIce(frozen,i));
+if(id==='nova')for(let f=0;f<64;f++){if(!mine(f))continue;for(let t=0;t<64;t++){if(Q.b[t]||Math.abs(Q.b[f])===1&&endRow(t))continue;const b=Q.b.slice();b[t]=b[f];b[f]=0;
+/* a teleport may not aim straight at the king */
+if(!czMoves({...Q,b},side).some(m=>m.f===t&&Q.b[m.t]===-6*side))out.push({f,t})}}
+else if(id==='blaze')for(let f=0;f<64;f++){if(!mine(f)||Math.abs(Q.b[f])===2)continue;for(const[dr,dc]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]){const y=(f>>3)+dr,x=(f&7)+dc;if(y<0||y>7||x<0||x>7)continue;const t=y*8+x;
+if(Q.b[t]*side>0||Math.abs(Q.b[t])===6||Math.abs(Q.b[f])===1&&endRow(t))continue;out.push({f,t})}}
+else if(id==='mortis'){const p=lostPiece(Q,side);if(p)for(let t=0;t<64;t++){const row=side===1?7-(t>>3):t>>3;if(!Q.b[t]&&row<2&&(p!==1||row===1))out.push({t,p})}}
+else if(id==='yuki')for(let t=0;t<64;t++){const list=around(t).filter(i=>Q.b[i]*side<0&&Math.abs(Q.b[i])!==6);if(list.length)out.push({t,list})}
+return out}
+const heroBoard=(Q,side,id,m)=>{const b=Q.b.slice();if(id==='mortis')b[m.t]=m.p*side;else{b[m.t]=b[m.f];b[m.f]=0}return{...Q,b,turn:-side,ep:-1}};
+const charge=(side,n)=>{cz.en[side]=Math.min(10,cz.en[side]+n)};
+function castShow(side,id){const h=HEROES[id];cinema('hero',`<div class="big" style="--h:${h.hue}">${h.icon}</div><p class="name">${h.skill.toUpperCase()}!</p><p>${h.name}: “${h.say}”</p>`,1300);SFX.title()}
+function czGame(vs,me,min){czSeq++;const mode3=czCfg.mode,hs={};
+if(mode3==='hero'){const keys=Object.keys(HEROES);hs[me]=czCfg.hero;hs[-me]=vs==='two'?czCfg.hero2:vs==='net'?(czNet&&czNet.opHero)||'':keys[Math.random()*keys.length|0];if(vs==='two'){hs[1]=czCfg.hero;hs[-1]=czCfg.hero2}}
+cz={id:czSeq,mode3,hero:hs,en:{1:2,'-1':2},pick:-1,vs,me,min,P:{...fromFEN(START),castle:0,ep:-1},log:[],notes:[],bombs:[],frozen:null,used:{1:{},'-1':{}},mode:null,extra:0,second:false,sel:-1,targets:[],last:null,over:'',plies:0,
 clock:{1:min*60000,'-1':min*60000},tick:Date.now()};
 if($('czOver').open)$('czOver').close();if($('czSetup').open)$('czSetup').close();$('home').hidden=true;$('czgame').hidden=false;cz.cells=makeBoard($('czBoard'),me===-1,czTap);
-$('czMode').textContent='Crazy · '+(min?min+' min':'no clock');$('czChat').hidden=vs!=='net';$('czAgain').textContent=vs==='net'?'Resign':'Restart';
+$('czMode').textContent=(mode3==='hero'?'Hero · ':'Crazy · ')+(min?min+' min':'no clock');$('czChat').hidden=vs!=='net';$('czAgain').textContent=vs==='net'?'Resign':'Restart';
 czSay(vs==='net'?(me===1?'You are White. Capture the king to win.':'You are Black. White moves first.'):'Capture the king to win.');czDraw()}
 function czCard(el,side){const av=el.querySelector('.av'),name=el.querySelector('.who b'),mine=!czSameDevice()&&side===cz.me;
 if(czSameDevice()||cz.vs==='bot'&&!mine){av.dataset.av='';putAv(av,'',side===1?6:-6);av.dataset.fr='';tint(name,'');name.textContent=czName(side)}
 else if(mine){putAv(av,S.av,side===1?6:-6);dress(av,name,S.frame,S.nc,stats.rating);named(name,stats.rating,myName())}
 else{const n=czNet||{};putAv(av,n.opAv||'',side===1?6:-6);dress(av,name,n.opFr,n.opNc,n.opRating||800);named(name,n.opRating||800,czName(side))}
-const left=cz.P.b.filter(p=>p*side>0).length;el.querySelector('.caps').textContent=`${side===1?'White':'Black'} · ${left} pieces`;
+const left=cz.P.b.filter(p=>p*side>0).length;const h=isHero()&&HEROES[cz.hero[side]];el.querySelector('.caps').textContent=`${side===1?'White':'Black'} · ${left} pieces`+(h?` · ${h.icon} ${h.name} ⚡${cz.en[side]}`:'');
 el.classList.toggle('turn',!cz.over&&czSide()===side);czTime(el,side)}
 function czTime(el,side){const t=el.querySelector('.cztime');t.hidden=!cz.min;t.textContent=fmt(Math.max(0,cz.clock[side]))}
 const czBottom=()=>cz.me;
 function czDraw(){const side=czSide(),king=cz.P.b.indexOf(6*side),danger=!cz.over&&king>=0&&czMoves(cz.P,-side,cz.frozen).some(m=>m.t===king);
 for(let i=0;i<64;i++){let c='';if(cz.last&&(i===cz.last.f||i===cz.last.t))c+=' last';if(cz.sel===i)c+=' sel';if(danger&&i===king)c+=' check';if(cz.targets.some(m=>m.t===i))c+=' to'+(cz.P.b[i]?' cap':'');
-paint(cz.cells,i,cz.P.b[i],c,'');const bomb=cz.bombs.find(x=>x.s===i&&(czSameDevice()||x.owner===cz.me));cz.cells[i].dataset.cz=cz.frozen&&cz.frozen.s===i?'ice':bomb?'bomb':''}
+paint(cz.cells,i,cz.P.b[i],c,'');const bomb=cz.bombs.find(x=>x.s===i&&(czSameDevice()||x.owner===cz.me));cz.cells[i].dataset.cz=isIce(cz.frozen,i)&&cz.P.b[i]?'ice':bomb?'bomb':''}
 const who=czSameDevice()?side:cz.me,u=cz.used[who],mine=czReady()&&czHuman(side);
-for(const[id,k]of[['czDouble','dbl'],['czBomb','bomb'],['czIce','ice']]){$(id).disabled=!mine||!!u[k]||cz.extra>0||cz.second;$(id).setAttribute('aria-pressed',cz.mode===k)}
+for(const[id,k]of[['czDouble','dbl'],['czBomb','bomb'],['czIce','ice']]){$(id).disabled=!mine||!!u[k]||cz.extra>0||cz.second;$(id).setAttribute('aria-pressed',cz.mode===k);$(id).hidden=isHero()}
+{const btn=$('czHero'),h=isHero()&&HEROES[cz.hero[who]];btn.hidden=!h;if(h){const en=cz.en[who],ready=mine&&en>=h.cost&&heroMoves(cz.P,who,cz.hero[who],cz.frozen).length>0;btn.style.setProperty('--h',h.hue);btn.disabled=!ready;btn.classList.toggle('ready',ready);btn.setAttribute('aria-pressed',cz.mode==='hero');
+setHTML(btn,`${face(h)}<span><b>${h.skill}</b><small>${h.info}</small></span><span class="en">⚡${Math.min(en,h.cost)}/${h.cost}</span><i></i>`);btn.querySelector('i').style.transform=`scaleX(${Math.min(1,en/h.cost)})`}}
 czCard($('czTop'),-czBottom());czCard($('czMe'),czBottom());
 const box=$('czMoves');box.textContent=cz.notes.join('   ');box.scrollLeft=box.scrollWidth}
 function czEnd(title,text,winner){if(cz.over)return;cz.over=text;cz.sel=-1;cz.targets=[];cz.mode=null;
@@ -1364,23 +1452,36 @@ if(draw)SFX.draw();else if(won){SFX.win();confetti()}else SFX.lose();
 const g=cz;setTimeout(()=>{if(cz===g&&!$('czgame').hidden&&!$('czOver').open)$('czOver').showModal()},700)}
 function czWin(side,why){czEnd(czSameDevice()?(side===1?'White wins!':'Black wins!'):side===cz.me?'You win!':'You lose',why,side)}
 /* apply one action for the side to move; false if it is not legal */
-function czAct(a){if(!cz||cz.over||typeof a!=='string')return false;const side=czSide(),k=a[0],u=cz.used[side],tag=side===1?'':'…';
-if(k==='d'){if(u.dbl||cz.extra||cz.second)return false;u.dbl=1;cz.extra=1;shout($('czBoard'),'DOUBLE!','#f59e0b');cz.notes.push('⚡')}
+function czAct(a){if(!cz||cz.over||typeof a!=='string')return false;const side=czSide(),k=a[0],u=cz.used[side],tag=side===1?'':'…';let turnDone=k==='m';
+if(HKIND[k]){const id=HKIND[k],h=HEROES[id];if(!isHero()||cz.extra||cz.second||cz.en[side]<h.cost)return false;if(cz.vs!=='net'&&cz.hero[side]!==id)return false;
+const[x,y]=a.slice(1).split('.').map(Number),m=heroMoves(cz.P,side,id,cz.frozen).find(v=>y===undefined||Number.isNaN(y)?v.t===x:v.f===x&&v.t===y);if(!m)return false;
+cz.hero[side]=id;cz.en[side]-=h.cost;castShow(side,id);cz.notes.push(h.icon+czSq(m.t));
+if(id==='yuki'){cz.frozen={list:m.list,side:-side};for(const i of m.list)burst(cz.cells[i],[195,210],7)}
+else{const victim=cz.P.b[m.t];cz.P=heroBoard(cz.P,side,id,m);cz.last={f:m.f===undefined?m.t:m.f,t:m.t};cz.plies++;turnDone=true;if(victim){charge(side,2);charge(-side,1)}
+burst(cz.cells[m.t],id==='nova'?[270,290,310]:id==='blaze'?[15,30,45]:[130,150,170],14,1.6);if(m.f!==undefined)burst(cz.cells[m.f],[270,40],8)}}
+else if(isHero()&&k!=='m')return false;
+
+if(HKIND[k]){}
+else if(k==='d'){if(u.dbl||cz.extra||cz.second)return false;u.dbl=1;cz.extra=1;shout($('czBoard'),'DOUBLE!','#f59e0b');cz.notes.push('⚡')}
 else if(k==='b'){const s=+a.slice(1);if(u.bomb||cz.extra||cz.second||!(s>=16&&s<48)||cz.P.b[s]||cz.bombs.some(x=>x.s===s))return false;u.bomb=1;cz.bombs.push({s,owner:side});cz.notes.push('💣')}
 else if(k==='i'){const s=+a.slice(1),p=cz.P.b[s];if(u.ice||cz.extra||cz.second||!(p*side<0)||Math.abs(p)===6)return false;u.ice=1;cz.frozen={s,side:-side};SFX.check();burst(cz.cells[s],[195,210],10);cz.notes.push('🧊'+czSq(s))}
 else{const[f,t]=a.slice(1).split('.').map(Number),m=czMoves(cz.P,side,cz.frozen,cz.second).find(x=>x.f===f&&x.t===t);if(!m)return false;
 const cap=!!cz.P.b[t],{N,hit}=czStep(cz.P,m,cz.bombs);cz.P=N;cz.last=m;cz.plies++;cz.notes.push(`${cz.plies}.${tag}${czSq(f)}${cap?'x':'-'}${czSq(t)}${hit?'💥':''}`);
 if(hit){cz.bombs=cz.bombs.filter(x=>x!==hit);SFX.capture();tone([[60,0,.5]],'sawtooth',.35);for(const i of around(t))burst(cz.cells[i],[15,35,50],7,1.3);shake($('czBoard'),14);shout($('czBoard'),'BOOM!','#ff5a1f');if(czHuman(hit.owner)&&!czSameDevice())mission('bomber')}
 else if(cap){SFX.capture();burst(cz.cells[t],side===1?[45,30,15]:[350,330,0],12);shake($('czBoard'),4)}else SFX.move();
-if(cz.frozen&&cz.frozen.side===side&&!cz.extra)cz.frozen=null}
-cz.log.push(a);cz.sel=-1;cz.targets=[];cz.mode=null;
-if(k==='m'){const g=cz,mv=cz.last;requestAnimationFrame(()=>{if(cz===g&&cz.last===mv&&cz.P.b[mv.t])camera(cz.cells,$('czBoard'),mv,side,cz.min===1)})}
-if(k==='m'){const w=N=>cz.P.b.includes(N);
+if(isHero()){charge(side,cap?3:1);if(cap)charge(-side,1)}}
+if(turnDone&&cz.frozen&&cz.frozen.side===side&&!cz.extra)cz.frozen=null;
+cz.log.push(a);cz.sel=-1;cz.targets=[];cz.mode=null;cz.pick=-1;
+if(turnDone){const g=cz,mv=cz.last;requestAnimationFrame(()=>{if(cz!==g||cz.last!==mv||!cz.P.b[mv.t])return;const a=cz.cells[mv.f],b=cz.cells[mv.t],pc=b.querySelector('.pc');if(!pc.animate)return;
+const dx=a.offsetLeft-b.offsetLeft,dy=a.offsetTop-b.offsetTop;pc.style.zIndex=6;pc.animate([{transform:`translate(${dx}px,${dy}px) scale(1)`},{transform:`translate(${dx/2}px,${dy/2-b.offsetHeight*.12}px) scale(1.3)`},{transform:'translate(0px,0px) scale(1)'}],{duration:260,easing:'cubic-bezier(.3,.1,.25,1)'}).onfinish=()=>{pc.style.zIndex=''};
+camera(cz.cells,$('czBoard'),mv,side,false)})}
+if(turnDone){const w=N=>cz.P.b.includes(N);
 if(!w(6)||!w(-6)){if(!w(6)&&!w(-6))czEnd('Draw','Both kings exploded.',0);else czWin(w(6)?1:-1,(w(6)?'Black':'White')+' lost the king.');return true}
 cz.second=false;if(cz.extra>0){cz.extra--;cz.second=true;cz.P={...cz.P,turn:side};if(!czMoves(cz.P,side,cz.frozen,true).length){cz.second=false;cz.P={...cz.P,turn:-side}}}
 if(!cz.second&&!czMoves(cz.P,cz.P.turn,cz.frozen).length){czEnd('Draw','No moves left.',0);return true}}
 if(cz.second)czSay(czHuman(side)?'Double move: go again (the king is safe this time).':czName(side)+' moves again.');
-else if(k==='m')czSay(czSameDevice()?czName(czSide())+' to move.':czSide()===cz.me?'Your move.':cz.vs==='bot'?'Bot is thinking…':'Waiting for '+czName(czSide())+'…');
+else if(turnDone)czSay(czSameDevice()?czName(czSide())+' to move.':czSide()===cz.me?'Your move.':cz.vs==='bot'?'Bot is thinking…':'Waiting for '+czName(czSide())+'…');
+else if(k==='z'){if(!czHuman(side))czSay(czName(side)+' froze your pieces!','warn');else czSay('Frozen! Now make your move.')}
 else if(czHuman(side))czSay(k==='d'?'Double move: make two moves now.':k==='b'?'Bomb planted. Now make your move.':'Frozen for one turn. Now make your move.');
 else czSay(k==='b'?czName(side)+' hid a bomb somewhere…':k==='i'?czName(side)+' froze one of your pieces!':czName(side)+' uses Double move!','warn');
 czDraw();if(cz.vs==='bot'&&!cz.over&&czSide()!==cz.me)czLater();return true}
@@ -1388,21 +1489,31 @@ czDraw();if(cz.vs==='bot'&&!cz.over&&czSide()!==cz.me)czLater();return true}
 function czDo(a){if(!czReady()||!czHuman(czSide()))return;if(czAct(a)){czPublish();if(cz.over&&$('czChat'))czDraw()}}
 function czLater(){const g=cz;clearTimeout(g.timer);g.timer=setTimeout(()=>{if(cz!==g||g.over||$('czgame').hidden||czSide()===g.me)return;czBot()},750)}
 function czBot(){const side=czSide(),u=cz.used[side],noKing=cz.second;
-if(!cz.extra&&!cz.second&&cz.plies>5){const roll=Math.random();
+const hid=isHero()?cz.hero[side]:'',hero=HEROES[hid],ready=hero&&cz.en[side]>=hero.cost;
+if(ready&&hid==='yuki'){const worth=m=>m.list.reduce((v,i)=>v+CZV[Math.abs(cz.P.b[i])],0),top=heroMoves(cz.P,side,hid,cz.frozen).sort((a,b)=>worth(b)-worth(a))[0];if(top&&worth(top)>=6&&czAct('z'+top.t))return}
+if(!isHero()&&!cz.extra&&!cz.second&&cz.plies>5){const roll=Math.random();
 if(!u.ice&&roll<.2){const t=cz.P.b.map((p,i)=>({p:-p*side,i})).filter(x=>x.p>1&&x.p<6).sort((a,b)=>b.p-a.p)[0];if(t&&czAct('i'+t.i))return}
 else if(!u.bomb&&roll<.4){const free=[];for(let i=16;i<48;i++)if(!cz.P.b[i]&&!cz.bombs.some(x=>x.s===i))free.push(i);if(free.length&&czAct('b'+free[Math.random()*free.length|0]))return}
 else if(!u.dbl&&roll<.5){if(czAct('d'))return}}
 /* two-ply material search; the bot only knows about its own bombs */
 const own=cz.bombs.filter(x=>x.owner===side),score=Q=>Q.b.reduce((s,p)=>s+(p*side>0?CZV[Math.abs(p)]:p?-CZV[Math.abs(p)]:0),0);
-let best=null,top=-Infinity;for(const m of czMoves(cz.P,side,cz.frozen,noKing)){const{N}=czStep(cz.P,m,own);let v=score(N);
+const list=czMoves(cz.P,side,cz.frozen,noKing).map(m=>({m,code:`m${m.f}.${m.t}`,N:()=>czStep(cz.P,m,own).N,bias:0}));
+if(ready&&hid!=='yuki')for(const m of heroMoves(cz.P,side,hid,cz.frozen))list.push({m,code:hero.k+(m.f===undefined?m.t:m.f+'.'+m.t),N:()=>heroBoard(cz.P,side,hid,m),bias:hid==='mortis'?0:-1.2});
+let best=null,top=-Infinity;for(const c of list){const m=c.m,N=c.N();let v=score(N);
 if(!N.b.includes(-6*side))v=1000;else if(!N.b.includes(6*side))v=-1000;else if(!cz.extra){for(const r of czMoves(N,-side,null)){const after=czStep(N,r,own).N;v=Math.min(v,after.b.includes(6*side)?score(after):-1000)}}
-v+=Math.random()*.9+((m.t>>3)-(m.f>>3))*.05*-side;if(v>top){top=v;best=m}}
-if(best)czAct(`m${best.f}.${best.t}`);else czEnd('Draw','No moves left.',0)}
+v+=c.bias+Math.random()*.9+(m.f===undefined?0:((m.t>>3)-(m.f>>3))*.05*-side);if(v>top){top=v;best=c}}
+if(best)czAct(best.code);else czEnd('Draw','No moves left.',0)}
 function czTap(i){if(!czReady()||!czHuman(czSide()))return;const side=czSide(),p=cz.P.b[i];
 if(cz.mode==='bomb'){if(p||i<16||i>=48||cz.bombs.some(x=>x.s===i))return czSay('Put the bomb on an empty square in the middle four rows.','warn');return czDo('b'+i)}
 if(cz.mode==='ice'){if(p*side>=0||Math.abs(p)===6)return czSay('Choose an enemy piece (not the king).','warn');return czDo('i'+i)}
+if(cz.mode==='hero'){const id=cz.hero[side],h=HEROES[id],all=heroMoves(cz.P,side,id,cz.frozen);
+if(id==='yuki'||id==='mortis'){if(all.some(m=>m.t===i))return czDo(h.k+i);return czSay(h.tip,'warn')}
+const go=cz.targets.find(x=>x.t===i);if(go)return czDo(h.k+go.f+'.'+go.t);
+cz.targets=all.filter(x=>x.f===i);cz.sel=cz.targets.length?i:-1;if(!cz.targets.length)czSay(h.tip,'warn');return czDraw()}
 const m=cz.targets.find(x=>x.t===i);if(m)return czDo(`m${m.f}.${m.t}`);
 if(p*side>0){cz.sel=i;cz.targets=czMoves(cz.P,side,cz.frozen,cz.second).filter(x=>x.f===i);if(cz.frozen&&cz.frozen.s===i)czSay('That piece is frozen this turn.','warn')}else{cz.sel=-1;cz.targets=[]}czDraw()}
+function czCast(){if(!czReady()||!czHuman(czSide()))return;const side=czSide(),id=cz.hero[side],h=HEROES[id];if(!h||cz.en[side]<h.cost)return;
+cz.sel=-1;cz.targets=[];cz.mode=cz.mode==='hero'?null:'hero';if(cz.mode&&id==='mortis')cz.targets=heroMoves(cz.P,side,id,cz.frozen);czSay(cz.mode?h.tip:'Your move.');czDraw()}
 function czSkill(k){if(!czReady()||!czHuman(czSide())||cz.used[czSide()][k]||cz.extra||cz.second)return;cz.sel=-1;cz.targets=[];
 if(k==='dbl')return czDo('d');cz.mode=cz.mode===k?null:k;czSay(cz.mode==='bomb'?'Tap an empty square in the middle rows.':cz.mode==='ice'?'Tap an enemy piece to freeze it.':'Your move.');czDraw()}
 const czSquare=e=>{const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('#czBoard .sq');return c?cz.cells.indexOf(c):-1};
@@ -1413,12 +1524,12 @@ setInterval(()=>{if(!cz||$('czgame').hidden)return;const now=Date.now(),dt=now-c
 if(cz.clock[side]<=0){cz.clock[side]=0;if(cz.vs!=='net')czWin(-side,(side===1?'White':'Black')+' ran out of time.');else if(side===cz.me){czNet.flag='time';czWin(-side,'You ran out of time.');czPublish()}}
 czTime($('czTop'),-czBottom());czTime($('czMe'),czBottom())},200);
 /* ---------- online ---------- */
-function czPublish(){const n=czNet;if(!n||!n.room)return;const p={r:n.role,n:n.n,log:cz&&n.started?cz.log.join(' '):'',o:n.flag,nm:cleanName(S.name),av:validAv(S.av)?S.av:'',er:stats.rating,fr:frameFor(S.frame,stats.rating),nc:colorId(S.nc),ch:n.out};
-if(cz&&n.started)p.t=[cz.clock[1],cz.clock[-1]];if(n.role==='h')Object.assign(p,{opp:n.opp,c:n.color,min:n.min});
+function czPublish(){const n=czNet;if(!n||!n.room)return;const p={r:n.role,n:n.n,log:cz&&n.started?cz.log.join(' '):'',o:n.flag,nm:cleanName(S.name),av:validAv(S.av)?S.av:'',er:stats.rating,fr:frameFor(S.frame,stats.rating),nc:colorId(S.nc),ch:n.out,hh:czCfg.hero};
+if(cz&&n.started)p.t=[cz.clock[1],cz.clock[-1]];if(n.role==='h')Object.assign(p,{opp:n.opp,c:n.color,min:n.min,md:n.mode});
 if(new TextEncoder().encode(JSON.stringify(p)).length>3900)p.av='';n.room.presence(p).catch(()=>{})}
 function czLine(who,text){const d=document.createElement('div'),b=document.createElement('b');b.textContent=who+': ';tint(b,who==='You'?S.nc:czNet&&czNet.opNc);d.append(b,document.createTextNode(text));$('czLog').append(d);$('czLog').scrollTop=$('czLog').scrollHeight}
 function czSend(text){const n=czNet;text=cleanMsg(text);if(!text||!n)return;const now=Date.now();if(now-(n.sentAt||0)<700)return;n.sentAt=now;n.out=[...n.out,{i:now,t:text}].slice(-3);czLine('You',text);czPublish()}
-function czAbsorb(q){const n=czNet;n.opName=cleanName(q.nm);n.opFr=frameId(q.fr);n.opNc=colorId(q.nc);n.opAv=validAv(q.av)?q.av:'';n.opRating=Math.max(100,num(q.er,800,3500));
+function czAbsorb(q){const n=czNet;n.opHero=heroId(q.hh);if(cz&&isHero()&&n.opHero&&!cz.log.some((a,i)=>HKIND[a[0]]))cz.hero[-cz.me]=n.opHero;n.opName=cleanName(q.nm);n.opFr=frameId(q.fr);n.opNc=colorId(q.nc);n.opAv=validAv(q.av)?q.av:'';n.opRating=Math.max(100,num(q.er,800,3500));
 if(Array.isArray(q.ch))for(const m of q.ch.slice(-3)){if(!m||!(m.i>n.lastChat))continue;n.lastChat=m.i;const t=cleanMsg(m.t);if(t&&!muted){czLine(n.opName||'Friend',t);SFX.chat()}}
 if(q.n!==n.n||!cz)return;
 const list=String(q.log||'').split(' ').filter(Boolean),rejoin=!cz.log.length&&list.length>1;
@@ -1430,20 +1541,20 @@ if(!cz.over&&q.o==='time')czWin(cz.me,'Your friend ran out of time.')}
 function czPeers(){const n=czNet;if(!n||!n.room)return;const all=n.room.peers(),self=all.find(p=>p.sameTab);if(!self)return;let other;
 if(n.role==='h'){if(!all.some(p=>p.peer===n.opp)){const g=all.find(p=>!p.sameTab&&p.presence.r==='g');n.opp=g?g.peer:null;if(g)czPublish()}other=all.find(p=>p.peer===n.opp)}
 else{const h=all.find(p=>!p.sameTab&&p.presence.r==='h');
-if(h&&h.presence.opp===self.peer){other=h;const q=h.presence;if(!n.started||q.n>n.n){n.started=true;n.n=num(q.n,0,1e6);n.flag=null;n.seen=null;czGame('net',q.c===1?-1:1,[0,3,5,10].includes(q.min)?q.min:0);n.ready=true;czPublish()}}
+if(h&&h.presence.opp===self.peer){other=h;const q=h.presence;if(!n.started||q.n>n.n){n.started=true;n.n=num(q.n,0,1e6);n.flag=null;n.seen=null;czCfg.mode=q.md==='hero'?'hero':'crazy';czGame('net',q.c===1?-1:1,[0,3,5,10].includes(q.min)?q.min:0);n.ready=true;czPublish()}}
 else if(h&&h.presence.opp&&all.some(p=>p.peer===h.presence.opp))czSay('Two players are already in this party.','warn')}
 const was=n.ready;n.ready=!!other&&n.started;if(!n.started)return;
 if(!was&&n.ready&&n.role==='h')czSay(cz.me===1?'Friend connected! You are White. Move first.':'Friend connected! You are Black.','good');
 if(was&&!n.ready&&!cz.over)czSay('Friend disconnected. They can rejoin with the same code.','warn');
 if(other){if(n.role==='h'&&other.presence.again===n.n&&cz.over)return czRematch();if(other!==n.seen){n.seen=other;czAbsorb(other.presence)}}czDraw()}
-function czRematch(){const n=czNet;if(n.role==='h'){n.color=-n.color;n.n++;n.flag=null;n.seen=null;czGame('net',n.color,n.min);n.ready=true;czPublish();czSay('New game. Colors are swapped.','good')}
+function czRematch(){const n=czNet;if(n.role==='h'){czCfg.mode=n.mode;n.color=-n.color;n.n++;n.flag=null;n.seen=null;czGame('net',n.color,n.min);n.ready=true;czPublish();czSay('New game. Colors are swapped.','good')}
 else{n.room.presence({again:n.n}).catch(()=>{});czSay('Rematch requested. Waiting for your friend.')}}
 async function czParty(role,code){const err=$('czErr');if(banned){err.textContent='This account is banned from online play.';return}
 if(role==='g'&&!/^[A-Z0-9]{5}$/.test(code)){err.textContent='A party code has 5 letters and numbers.';return}
 if(czNet||czJoining)return;czJoining=true;err.textContent='Connecting…';let r=null;
 try{const room=await roomReady;if(!room)err.textContent='Online play isn’t available in this view.';else r=await room.join('crazy-'+code.toLowerCase(),role)}catch(e){err.textContent='Could not join the party. Check the code and your connection.'}
 czJoining=false;if(!r)return;if(!$('czSetup').open)return r.leave().catch(()=>{});err.textContent='';$('czLog').textContent='';
-czNet={room:r,role,code,n:0,opp:null,flag:null,ready:false,started:false,seen:null,out:[],lastChat:0,color:Math.random()<.5?1:-1,min:czCfg.min};
+czNet={room:r,role,code,n:0,opp:null,flag:null,ready:false,started:false,seen:null,out:[],lastChat:0,color:Math.random()<.5?1:-1,min:czCfg.min,mode:czCfg.mode,opHero:''};
 if(role==='h'){czNet.started=true;czGame('net',czNet.color,czNet.min);czSay('Party created. Send this code to your friend: '+code,'good')}
 else{czGame('net',-1,0);czSay('Looking for party '+code+'…');const n=czNet;setTimeout(()=>{if(czNet===n&&!n.started)czSay('No party found. Check the code, and that your friend still has it open.','warn')},6000)}
 r.onPeers(czPeers,()=>{if(czNet){czNet.ready=false;czSay('Connection lost. Go home and join again.','warn')}});czPublish();czPeers()}
@@ -1457,13 +1568,17 @@ clearTimeout(cz.timer);cz=null;if($('czOver').open)$('czOver').close();$('czgame
 function czResign(){if(!czNet){return czGame(cz.vs,cz.me,cz.min)}if(cz.over)return czRematch();if(!czNet.ready)return;
 if(Date.now()-czArm>4000){czArm=Date.now();return czSay('Resign? Tap Resign again to confirm.','warn')}
 czNet.flag='resign';czWin(-cz.me,'You resigned.');czPublish()}
-function czSetup(){$('czErr').textContent='';for(const[id,key,list]of[['czVs','vs',[['bot','🤖 Bot'],['two','👥 Same phone'],['net','🌐 Friend online']]],['czMin','min',[[0,'No clock'],[3,'3 min'],[5,'5 min'],[10,'10 min']]]]){
+function heroPicker(){const box=$('czHeroes'),hero=czCfg.mode==='hero';box.hidden=!hero;box.textContent='';$('czTitle').textContent=hero?'Hero chess':'Crazy chess';
+$('czRules').innerHTML=hero?'<small>Capture the king to win. Moving gives ⚡1, capturing ⚡3, losing a piece ⚡1. Fill the bar to use your hero\u2019s skill, as often as you like.</small>':'<small>Capture the king to win. Each player gets one Double move, one hidden Bomb and one Freeze.</small>';
+if(!hero)return;for(const[key,label]of czCfg.vs==='two'?[['hero','White'],['hero2','Black']]:[['hero','Your hero']]){const t=document.createElement('b');t.textContent=label;const g=document.createElement('div');g.className='heroes';
+for(const[id,h]of Object.entries(HEROES)){const b=document.createElement('button');b.type='button';b.dataset.hero=id;b.style.setProperty('--h',h.hue);b.setAttribute('aria-pressed',czCfg[key]===id);b.innerHTML=`${face(h)}<b>${h.name} · ${h.skill}</b><small>${h.info} (⚡${h.cost})</small>`;b.onclick=()=>{czCfg[key]=id;heroPicker()};g.append(b)}box.append(t,g)}}
+function czSetup(){$('czErr').textContent='';heroPicker();for(const[id,key,list]of[['czVs','vs',[['bot','🤖 Bot'],['two','👥 Same phone'],['net','🌐 Friend online']]],['czMin','min',[[0,'No clock'],[3,'3 min'],[5,'5 min'],[10,'10 min']]]]){
 const box=$(id);box.textContent='';for(const[v,label]of list){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',czCfg[key]===v);b.onclick=()=>{czCfg[key]=v;czSetup()};box.append(b)}}
 $('czStart').hidden=czCfg.vs==='net';$('czOnline').hidden=czCfg.vs!=='net';if(!$('czSetup').open)$('czSetup').showModal()}
-$('crazyBtn').onclick=czSetup;$('czStart').onclick=()=>czGame(czCfg.vs,czCfg.vs==='bot'&&S.side===-1?-1:1,czCfg.min);
+$('crazyBtn').onclick=()=>{czCfg.mode='crazy';czSetup()};$('heroBtn').onclick=()=>{czCfg.mode='hero';czSetup()};$('czStart').onclick=()=>czGame(czCfg.vs,czCfg.vs==='bot'&&S.side===-1?-1:1,czCfg.min);
 $('czStart').addEventListener('click',()=>{if(cz&&cz.vs==='bot'&&cz.me===-1){czSay('Bot is thinking…');czLater()}});
 $('czCreate').onclick=()=>czParty('h',partyCode());$('czJoin').onclick=()=>czParty('g',$('czCode').value.trim().toUpperCase());$('czSetupClose').onclick=()=>$('czSetup').close();
-$('czDouble').onclick=()=>czSkill('dbl');$('czBomb').onclick=()=>czSkill('bomb');$('czIce').onclick=()=>czSkill('ice');
+$('czHero').onclick=czCast;$('czDouble').onclick=()=>czSkill('dbl');$('czBomb').onclick=()=>czSkill('bomb');$('czIce').onclick=()=>czSkill('ice');
 $('czBack').onclick=czLeave;$('czHome').onclick=()=>{czArm=Date.now();czLeave()};$('czSee').onclick=()=>$('czOver').close();
 $('czAgain').onclick=czResign;$('czRematch').onclick=()=>{$('czOver').close();czNet?czRematch():(czGame(cz.vs,cz.me,cz.min),cz.vs==='bot'&&cz.me===-1&&czLater())};
 $('czSay').onsubmit=e=>{e.preventDefault();czSend($('czInput').value);$('czInput').value=''};
@@ -1496,11 +1611,9 @@ $('fxTry').onclick=()=>{sacrificeShow(4,true);setTimeout(()=>squareShow(1,false)
 /* ---------- cinematic camera: a push-in, lights and shadows for every move ---------- */
 const camOn=()=>fxOn();
 function camera(list,board,m,side,fast){const cell=list[m.t];if(!camOn()||!cell||!board.animate||!board.offsetWidth)return;
-/* the "zoom" is the piece itself rising toward the camera and landing: two tiny layers, nothing else is redrawn */
-const art=cell.querySelector('.pc svg'),big=fast?1.25:1.7;if(!art)return;
-art.animate([{transform:'translateY(0) scale(1)'},{transform:`translateY(-18%) scale(${big})`,offset:.45},{transform:'translateY(0) scale(1)'}],{duration:fast?220:420,easing:'ease-in-out'});
+/* a gold ring where the piece lands, starting only when the glide is over */
 const ring=document.createElement('i');ring.className='land';ring.style.transform=`translate(${cell.offsetLeft}px,${cell.offsetTop}px)`;ring.innerHTML='<b></b>';board.append(ring);
-ring.firstChild.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1)',opacity:1,offset:.25},{transform:'scale(2)',opacity:0}],{duration:420,delay:fast?120:200,fill:'both'});setTimeout(()=>ring.remove(),700)}
+ring.firstChild.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1)',opacity:1,offset:.25},{transform:'scale(2)',opacity:0}],{duration:360,delay:moveMs()-20,fill:'both'});setTimeout(()=>ring.remove(),700)}
 const WORDS={brilliant:['BRILLIANT','#14c2b0'],great:['GREAT MOVE','#4a8ef0'],best:['BEST MOVE','#62c42f'],excellent:['EXCELLENT','#8ac93f'],good:['GOOD','#79a986'],book:['BOOK','#b98a5e'],inaccuracy:['INACCURACY','#f2bc1c'],mistake:['MISTAKE','#f2862b'],miss:['MISS','#e8557f'],blunder:['BLUNDER!','#e0322a']};
 for(const t of['copy','cut','contextmenu','selectstart','dragstart'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('input,textarea')))e.preventDefault()});
 /* computers: drag with the right button to draw arrows, right-click a square to mark it, left-click to clear */
@@ -1567,20 +1680,28 @@ const movieClose=()=>{movieRun++;$('movie').close();$('mvBoard').textContent=''}
 $('mvClose').onclick=movieClose;$('movie').addEventListener('cancel',()=>{movieRun++});$('mvAgain').onclick=movie;$('movieBtn').onclick=$('movieBtn2').onclick=movie;
 /* ---------- season rank (stars per rated game) and bots that talk ---------- */
 const TIERS=[['Bronze','#f0b27a','#a4602c'],['Silver','#f2f5fa','#8b97a8'],['Gold','#ffe38a','#c98d0c'],['Platinum','#b9fff0','#1f9e8a'],['Diamond','#cfe8ff','#3b78e0'],['Commander','#e9c8ff','#7b35c9'],['Conqueror','#ffd0a8','#d8232f']];
-const tierOf=p=>Math.min(6,Math.floor(p/5)),seasonNow=()=>new Date().toISOString().slice(0,7);
+/* the admin can rename the ranks and change how stars are won (saved inside config/game) */
+const TIER_NAMES=TIERS.map(t=>t[0]);
+const RANK_FIELDS=[['per','Stars per rank',5,1,30],['win','Stars for a win',1,0,10],['streak','Win streak (3rd win on)',2,0,10],['loss','Stars lost per defeat',1,0,10],['keep','Kept next season (%)',50,0,100],['reward','Shop ★ for a new rank',3,0,99]];
+const cleanRankCfg=v=>{v=v&&typeof v==='object'?v:{};const o={};for(const[k,,d,lo,hi]of RANK_FIELDS)o[k]=Number.isFinite(v[k])?Math.max(lo,Math.min(hi,Math.round(v[k]))):d;
+o.names=TIER_NAMES.map((d,i)=>(typeof v.names?.[i]==='string'?v.names[i].replace(/[<>&"']/g,'').trim().slice(0,14):'')||d);return o};
+let RK;
+function useRankCfg(v){RK=cleanRankCfg(v);RK.names.forEach((n,i)=>TIERS[i][0]=n)}
+useRankCfg(load('chess-cfg')?.rank);
+const tierOf=p=>Math.min(6,Math.floor(p/RK.per)),seasonNow=()=>new Date().toISOString().slice(0,7);
 const seasonName=se=>new Date(se+'-15').toLocaleString('en',{month:'short',year:'numeric'});
-function cleanRank(v){v=v&&typeof v==='object'?v:{};const now=seasonNow(),se=/^\d{4}-\d\d$/.test(v.se)?v.se:now,r={p:num(v.p,0,1e5),n:num(v.n,0,1e7),b:num(v.b,0,6),se};
-if(se<now){r.p=Math.floor(r.p/2);r.se=now}return r}
+function cleanRank(v){v=v&&typeof v==='object'?v:{};const now=seasonNow(),se=/^\d{4}-\d\d$/.test(v.se)?v.se:now,r={p:num(v.p,0,1e5),n:num(v.n,0,1e7),b:num(v.b,0,6),se,a:num(v.a,0,1e15)};
+if(se<now){r.p=Math.floor(r.p*RK.keep/100);r.se=now}return r}
 function emblem(t){const[,a,c]=TIERS[t],w=t>=3?`<path d="M20 30L2 18L8 34L3 36L12 46L9 48L24 54ZM60 30L78 18L72 34L77 36L68 46L71 48L56 54Z" fill="url(#rk${t})" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`:'',crown=t>=5?`<path d="M26 16L22 2L33 9L40 0L47 9L58 2L54 16Z" fill="#ffd54a" stroke="#8a5a00" stroke-width="2" stroke-linejoin="round"/>`:'';
 return`<svg class="emblem" viewBox="0 0 80 76" aria-hidden="true"><defs><linearGradient id="rk${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>${w}<path d="M40 12L64 22V44Q62 64 40 74Q18 64 16 44V22Z" fill="url(#rk${t})" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M40 22L56 29V43Q54 57 40 65Q26 57 24 43V29Z" fill="#141824" opacity=".55"/><path d="M40 30L44 39L54 40L46.500 46.500L49 56L40 51L31 56L33.500 46.500L26 40L36 39Z" fill="${a}"/>${crown}</svg>`}
-const pips=p=>tierOf(p)===6?`<span class="pips">★ ${p-30}</span>`:`<span class="pips">${'★'.repeat(p%5)}<i>${'★'.repeat(5-p%5)}</i></span>`;
+const pips=p=>{const per=RK.per,have=p%per;return`<span class="pips">${tierOf(p)===6?'★ '+(p-6*per):per>10?`★ ${have}/${per}`:'★'.repeat(have)+`<i>${'★'.repeat(per-have)}</i>`}</span>`};
 function showRankCard(){const r=missions().rk,t=tierOf(r.p);$('rankCard').innerHTML=`${emblem(t)}<span><b>${TIERS[t][0]}</b>${pips(r.p)}<small>Season ${seasonName(r.se)} · win rated games for stars</small></span>`}
 /* called once for each finished rated game */
 function rankMove(score){const m=missions(),r=m.rk,before=r.p,was=tierOf(before);
 /* a third win in a row is worth two stars; Bronze cannot lose any */
-const gain=score===1?(m.row>=2?2:1):score===0&&before>=5?-1:0;r.p=Math.max(0,before+gain);r.n++;const now=tierOf(r.p);let up=false;
-if(now>r.b){r.b=now;up=true;m.stars+=3}saveItems(m);showRankCard();return{gain,p:r.p,t:now,up,was}}
-function rankUp(x){const d=$('rankUp');d.innerHTML=`<div class="rise">${emblem(x.t)}</div><small>RANK UP</small><b style="color:${TIERS[x.t][1]}">${TIERS[x.t][0]}</b><small>+3 ★ for the shop</small><button class="pri">Continue</button>`;
+const gain=score===1?(m.row>=2?RK.streak:RK.win):score===0&&before>=RK.per?-Math.min(RK.loss,before):0;r.p=Math.max(0,before+gain);r.n++;const now=tierOf(r.p);let up=false;
+if(now>r.b){r.b=now;up=true;m.stars+=RK.reward}saveItems(m);showRankCard();return{gain,p:r.p,t:now,up,was}}
+function rankUp(x){const d=$('rankUp');d.innerHTML=`<div class="rise">${emblem(x.t)}</div><small>RANK UP</small><b style="color:${TIERS[x.t][1]}">${TIERS[x.t][0]}</b><small>+${RK.reward} ★ for the shop</small><button class="pri">Continue</button>`;
 d.querySelector('button').onclick=()=>d.close();d.showModal();SFX.title();burst(d.querySelector('.rise'),[45,190,300,20],14,1.4)}
 
 /* bot chatter: three temperaments */
@@ -1600,7 +1721,7 @@ function checkTalk(){if(!G||net)return;const n=G.moves.length;for(let i=Math.max
 const ELOS=[400,600,800,1000,1200,1500],MINS=[1,3,5,10];
 /* the admin can change these; everyone reads them from config/game */
 const cleanCfg=v=>{v=v&&typeof v==='object'?v:{};const f=Array.isArray(v.floors)?v.floors:[];return{towerOn:v.towerOn!==false,crazyOn:v.crazyOn!==false,boxOn:v.boxOn!==false,
-cost:Math.max(1,num(v.cost,5,999)),elo:num(v.elo,20,200),win:num(v.win,2,99),boss:num(v.boss,5,99),floors:FLOORS.map((d,i)=>({e:ELOS.includes(f[i]?.e)?f[i].e:d[0],m:MINS.includes(f[i]?.m)?f[i].m:d[1]}))}};
+rank:cleanRankCfg(v.rank),cost:Math.max(1,num(v.cost,5,999)),elo:num(v.elo,20,200),win:num(v.win,2,99),boss:num(v.boss,5,99),floors:FLOORS.map((d,i)=>({e:ELOS.includes(f[i]?.e)?f[i].e:d[0],m:MINS.includes(f[i]?.m)?f[i].m:d[1]}))}};
 const BOX=[['skin:diamond','Diamond pieces'],['skin:galaxy','Galaxy pieces'],['skin:shadow','Blood Shadow pieces'],['board:space','Space board'],['board:sakura','Sakura board'],['frame:diamond','Diamond frame'],['frame:bloodmoon','Blood Moon frame'],['skin:rainbow','Rainbow pieces'],['skin:ghost','Ghost pieces'],['skin:robot','Robot pieces'],['frame:thunder','Thunder frame'],['frame:kitty','Kitty frame'],['frame:emperor','Emperor frame']];
 /* the shop: everything is paid with stars, never real money. [id, name, price] */
 const SHOP={frame:['Frames',[['frame:valor','Golden Valor',20],['frame:rose','Rose Crystal',20],['frame:abyss','Abyss Dragon',16],['frame:castle','Stone Castle',14],['frame:emperor','Emperor',10],['frame:diamond','Diamond',8],['frame:bloodmoon','Blood Moon',8],['frame:thunder','Thunder',7],['frame:kitty','Kitty',6]]],
@@ -1622,7 +1743,7 @@ function itemData(){const m=missions();return{s:m.stars,o:m.own,f:m.floor,g:m.go
 /* never lose an item or a floor when two devices meet */
 function mergeItems(c){if(!c||typeof c!=='object')return;const m=missions(),fresh=!m.own.length&&!m.floor&&!m.stars&&!Object.keys(m.got).length,theirs=cleanOwn(c.o),newer=theirs.some(x=>!m.own.includes(x));
 m.stars=fresh||newer?num(c.s,0,1e6):Math.max(m.stars,num(c.s,0,1e6));m.own=cleanOwn([...m.own,...theirs]);m.floor=Math.max(m.floor,num(c.f,0,10));m.gifted=Math.max(m.gifted,num(c.gg,0,1e6));
-if(c.r){const t=cleanRank(c.r),o=m.rk;if(t.se>o.se||t.se===o.se&&t.n>o.n)m.rk={...t,b:Math.max(t.b,o.b)}}
+if(c.r){const t=cleanRank(c.r),o=m.rk;if(t.a>o.a||t.a===o.a&&(t.se>o.se||t.se===o.se&&t.n>o.n))m.rk={...t,b:Math.max(t.b,o.b)}}
 if(c.g&&typeof c.g==='object')for(const[id]of ACHS)if(c.g[id]&&!m.got[id])m.got[id]=num(c.g[id],1,1e15);store(missionKey(),m)}
 function itemCanvas(id){const[kind,key]=id.split(':'),el=document.createElement('div');el.className='prize';
 if(kind==='skin')el.innerHTML=svg(6,key)+svg(-2,key)+svg(5,key);
@@ -1652,16 +1773,20 @@ if(!n||!won||n!==m.floor+1)return;const boss=FLOORS[n-1][4];m.floor=n;m.stars+=b
 $('towerBtn').onclick=openTower;$('towerClose').onclick=()=>$('tower').close();$('boxBtn').onclick=openBox;$('prizeClose').onclick=()=>$('prizeDlg').close();
 
 let CFG=cleanCfg(load('chess-cfg'));
-function applyCfg(v){CFG=cleanCfg(v);store('chess-cfg',CFG);$('towerBtn').hidden=!CFG.towerOn;$('crazyBtn').hidden=!CFG.crazyOn;$('boxPanel').hidden=!CFG.boxOn;showMissions()}
+function applyCfg(v){CFG=cleanCfg(v);store('chess-cfg',CFG);useRankCfg(CFG.rank);showRankCard();$('towerBtn').hidden=!CFG.towerOn;$('crazyBtn').hidden=$('heroBtn').hidden=!CFG.crazyOn;$('boxPanel').hidden=!CFG.boxOn;showMissions()}
 /* stars handed out by the admin: config/gifts keeps a running total per player */
 let gifts={};
 function applyGift(){if(!user||syncedUid!==user.uid)return;const total=num(gifts[user.uid],0,1e6),m=missions();if(total<=m.gifted)return;const add=total-m.gifted;m.stars+=add;m.gifted=total;saveItems(m);showMissions();toast(`🎁 The admin sent you ${add} ★`)}
 function watchConfig(){for(const[id,take]of[['game',applyCfg],['gifts',v=>{gifts=v||{};applyGift()}]])try{const ref=cloud.collection('config').doc(id),read=x=>take(x.exists?x.data():null);if(ref.onSnapshot)ref.onSnapshot(read,()=>{});else ref.get().then(read).catch(()=>{})}catch(e){}}
+function fillRankCfg(r){const box=$('cfgRank');box.textContent='';const field=(label,input)=>{const l=document.createElement('label');l.append(label,input);box.append(l)};
+for(const[k,label,,lo,hi]of RANK_FIELDS){const i=document.createElement('input');i.type='number';i.min=lo;i.max=hi;i.dataset.rk=k;i.value=r[k];field(label,i)}
+r.names.forEach((n,t)=>{const i=document.createElement('input');i.maxLength=14;i.dataset.name=t;i.value=n;field(`Name of rank ${t+1}`,i)})}
+const readRankCfg=()=>{const o={names:[]};for(const i of $('cfgRank').querySelectorAll('input'))if(i.dataset.rk)o[i.dataset.rk]=i.value===''?undefined:Number(i.value);else o.names[+i.dataset.name]=i.value;return o};
 function fillCfg(c){for(const[id,k]of[['cfgTowerOn','towerOn'],['cfgCrazyOn','crazyOn'],['cfgBoxOn','boxOn']])$(id).checked=c[k];for(const[id,k]of[['cfgCost','cost'],['cfgElo','elo'],['cfgWin','win'],['cfgBoss','boss']])$(id).value=c[k];
-const box=$('cfgFloors');box.textContent='';c.floors.forEach((f,i)=>{const row=document.createElement('div');row.className='arow';const t=document.createElement('b');t.textContent=`Floor ${i+1}${FLOORS[i][4]?' 🐉':''}`;row.append(t);
+fillRankCfg(c.rank);const box=$('cfgFloors');box.textContent='';c.floors.forEach((f,i)=>{const row=document.createElement('div');row.className='arow';const t=document.createElement('b');t.textContent=`Floor ${i+1}${FLOORS[i][4]?' 🐉':''}`;row.append(t);
 for(const[list,v,label]of[[ELOS,f.e,'bot'],[MINS,f.m,'minutes']]){const sel=document.createElement('select');sel.setAttribute('aria-label',`Floor ${i+1} ${label}`);for(const x of list)sel.add(new Option(label==='bot'?`${who('b:'+x).name} ${x}`:x+' min',x));sel.value=v;row.append(sel)}box.append(row)})}
 async function saveCfg(){if(!isAdmin())return;const val=id=>$(id).value===''?undefined:Number($(id).value);
-const c=cleanCfg({towerOn:$('cfgTowerOn').checked,crazyOn:$('cfgCrazyOn').checked,boxOn:$('cfgBoxOn').checked,cost:val('cfgCost'),elo:val('cfgElo'),win:val('cfgWin'),boss:val('cfgBoss'),floors:[...$('cfgFloors').children].map(r=>{const[e,m]=r.querySelectorAll('select');return{e:+e.value,m:+m.value}})});
+const c=cleanCfg({towerOn:$('cfgTowerOn').checked,crazyOn:$('cfgCrazyOn').checked,boxOn:$('cfgBoxOn').checked,cost:val('cfgCost'),elo:val('cfgElo'),win:val('cfgWin'),boss:val('cfgBoss'),rank:readRankCfg(),floors:[...$('cfgFloors').children].map(r=>{const[e,m]=r.querySelectorAll('select');return{e:+e.value,m:+m.value}})});
 try{await cloud.collection('config').doc('game').set(c);applyCfg(c);fillCfg(c);$('adminMsg').textContent='Settings saved. Everyone gets them.';toast('✅ Settings saved')}catch(e){$('adminMsg').textContent='Could not save. Check the Firestore rules.';toast('Could not save the settings')}}
 $('cfgSave').onclick=saveCfg;$('cfgReset').onclick=()=>{fillCfg(cleanCfg(null));toast('Defaults filled in. Press Save settings.')};
 async function giveStars(id,n){const ref=cloud.collection('config').doc('gifts'),d=await ref.get(),all=d.exists?{...d.data()}:{};all[id]=num(all[id],0,1e6)+n;await ref.set(all);gifts=all;applyGift()}
@@ -1751,5 +1876,6 @@ loadStats();initAuth();
 const saved=load('chess5');if(saved&&saved.moves&&saved.clock){G=saved;try{restore()}catch(e){G=null}}
 menu();
 </script>
-
-</body></html>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
